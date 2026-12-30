@@ -25,7 +25,7 @@ A three-joint robot arm picks electronic components from one pickup point and lo
 | 👑 **PSO** | **0.110** | **0.890** | 0.682 | **30 / 30** | **30 / 30** |
 | SA | 0.715 | 0.285 | **0.417** | **30 / 30** | 0 / 30 |
 
-**Quick links:** [Live website](https://minghui2003.github.io/Group9_PSO_IK/) | [Python code](main.py) | [Solvers](pso_ik/tray_solvers.py) | [All recorded runs](results/tray_full.json) | [Tray video (MP4)](docs/img/tray.mp4) | [Proposal](docs/proposal/Group9_PSO_Proposal_names_filled.docx)
+**Quick links:** [Live website](https://minghui2003.github.io/Group9_PSO_IK/) | [Python code](main.py) | [Solvers](pso_ik/tray_solvers.py) | [All recorded runs](results/tray_full.json) | [Proposal](docs/proposal/Group9_PSO_Proposal_names_filled.docx)
 
 ## What the website shows
 
@@ -131,19 +131,13 @@ The same 400 mm/s runs, checked again with a smaller limit:
 - **SA** also meets the 1 mm limit, and it solved faster at 400 mm/s.
 - **Speed:** 400 mm/s was the fastest speed tested, and both methods passed it. Short moves finish before reaching full speed.
 
-## 4. Watch one full tray
-
-<p align="center"><img src="docs/img/tray.gif" width="900" alt="Orange arm moving components from the pickup point to all nine slots"></p>
-
-The arm redraws the recorded PSO joint angles at 400 mm/s, seed 0, played at 2× speed. [Watch the MP4](docs/img/tray.mp4).
-
-## 5. Limits of this study
+## 4. Limits of this study
 
 - The arm size and motor limits are assumed, and nothing was tested on real hardware.
 - The model covers the (x, y, z) position only. Tool orientation and collisions are not included.
 - Before real use, measure the gripping delay and check how the motors respond under load.
 
-## 6. How to run
+## 5. How to run
 
 To see the website offline, download the repository and open [`dashboard/index.html`](dashboard/index.html). To run the simulation:
 
@@ -157,7 +151,7 @@ python export_tray.py       # check the replays and update the website data
 
 Solver times depend on the computer. Errors are fixed by the seeds. The full run saves `results/pair_tray_full.json`. If that file is missing, the exporter uses the recorded [`results/tray_full.json`](results/tray_full.json), which also holds extra ACOR (continuous ant colony) runs that are not part of this comparison.
 
-## 7. Repository layout
+## 6. Repository layout
 
 ```
 main.py                  tray path, PSO and SA comparison, saves the results
