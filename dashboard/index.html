@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <title>3 × 3 tray loading · Group 09 · KKMM4843</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="factory" aria-hidden="true"></canvas>
+  <div id="pageStart"></div>
+  <a href="#workstation" class="skip">Skip to simulation</a>
+  <header id="top">
+    <div class="bar wrap">
+      <a class="brand" href="#pageStart"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M2 31h17M11 28l8-20 12 12M28 21v5m5-5v5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="19" cy="8" r="5" fill="var(--accent)"/><circle cx="11" cy="26" r="4"/></svg>Group 09</a>
+      <nav id="menu" aria-label="Sections">
+        <a href="#workstation" aria-current="location">PSO arm</a><a href="#story">Transfer</a><a href="#swarm">Swarm</a><a href="#compare">Side by side</a><a href="#paths">Results</a><a href="#why">Why PSO</a><a href="#decision">Improvements</a><a href="#scope">Conclusion</a>
+      </nav>
+      <div class="tools">
+        <button id="motionBtn" aria-label="Pause animations" title="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pauseIcon" d="M8 5v14M16 5v14"/><path class="playIcon" d="M6 4l13 8-13 8z"/></svg></button>
+        <button id="soundBtn" aria-pressed="false" aria-label="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Sound off</span></button>
+        <button id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+        <button id="playAll">Play all</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="approach">
+    <div id="opening">
+      <canvas id="floor" aria-label="Electronics factory with one hundred robot arms at work. Scrolling moves in to one of them."></canvas>
+      <div class="caption" data-from="-1" data-to=".3">
+        <p class="headline">One hundred arms.<br>One factory floor.</p>
+        <a id="fly" href="#intro">Scroll to find ours <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="caption line" data-from=".32" data-to=".59">Every one has to put its part in exactly the right place.</p>
+    </div>
+    <section id="intro" aria-label="Robotic tray loading">
+      <div class="wrap intro-layout">
+        <div class="intro-copy">
+          <p class="label">KKMM4843 · AI in Manufacturing</p>
+          <div class="lecturers"><span>Lecturers</span>
+            <strong>Prof. Madya Ir. Dr. Rizauddin bin Ramli</strong>
+            <strong>Dr. Nurhasyimah binti Abd Aziz</strong>
+          </div>
+          <h1>One arm.<br>Nine chips.</h1>
+          <p class="pitch">Can a 3-DOF robot load a tray within 1 mm?<br>PSO and SA take the same path.</p>
+          <div class="course">
+            <button id="teamBtn" aria-expanded="true" aria-controls="team">Group 09</button>
+            <div id="team">
+              <span>Wong Ming Hui · A202101</span>
+              <span>Ahmad Nur Haikal bin Ahmad Malekki · A202944</span>
+              <span>Alia Nadhira binti Rosafendi · A203653</span>
+            </div>
+          </div>
+        </div>
+        <canvas id="heroArm" aria-label="Orange 3-DOF arm loading electronic components into nine slots"></canvas>
+        <a href="#workstation" class="down">Explore the workstation <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    </div>
+    <section class="work" id="workstation" aria-label="Robot workstation">
+      <div class="stage">
+        <canvas id="armCanvas" aria-label="Three-dimensional robot arm. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
+        <div class="stage-title">
+          <p class="label">PSO · 3 × 3 tray loading</p>
+          <h2>3-DOF robot arm</h2>
+          <p>Electronic component assembly</p>
+        </div>
+        <div id="stageStatus"></div>
+        <div class="stage-bottom">
+          <span id="dragHint">Drag to rotate</span>
+          <button id="resetView">Reset view</button>
+        </div>
+      </div>
+      <aside class="control" aria-label="Playback controls">
+        <div class="control-head"><h2>PSO playback</h2><span id="hz"></span></div>
+        <div class="selectors">
+          <label>Slot<select id="pathSelect"></select></label>
+          <label>Speed<select id="speedSelect"></select></label>
+        </div>
+        <div class="live">
+          <span>Live position error</span>
+          <div class="readout"><strong id="errNow"></strong><span id="verdict"></span></div>
+          <p id="takeAway"></p>
+        </div>
+        <div class="player">
+          <button id="playBtn" class="primary">Pause</button>
+          <div><input type="range" id="wpSlider" min="0" step="1" value="0" aria-label="Playback time">
+            <div class="times"><span id="timeLabel"></span><span id="duration"></span></div>
+          </div>
+        </div>
+        <div class="presets"><button id="baselineBtn">Full tray</button><button id="stressBtn">Fast run</button></div>
+        <div class="key"><span class="dashed">Target path</span><span class="solid">PSO path</span></div>
+        <a class="begin" href="#objectives">View objectives ↓</a>
+      </aside>
+    </section>
+
+    <section class="wrap chapter" id="objectives">
+      <p class="label">The task / Electronic assembly</p>
+      <h2>How quickly can we fill all nine slots?</h2>
+      <div class="results"><p>Lift, transfer, lower, return. Stay within <strong>1 mm</strong> of the path.</p>
+        <p>Compare particle swarm optimisation (PSO) and simulated annealing (SA) at <strong>100, 200 and 400 mm/s</strong>.</p></div>
+      <a class="begin" href="#story">Follow one chip ↓</a>
+    </section>
+    <section id="story" aria-label="From pick to placement">
+      <div class="story-pin">
+        <div class="narration">
+          <div class="steps" aria-label="Transfer stages">
+            <button data-step="0">Pick</button><button data-step="1">Move</button><button data-step="2">Place</button>
+          </div>
+          <article>
+            <p class="label">The job / Tray transfer</p>
+            <h2>One feeder.<br>Nine slots.</h2>
+            <p id="brief">Lift the chip 50 mm. Scroll to follow it to slot P1.</p>
+          </article>
+          <article hidden>
+            <p class="label">The motion / Inverse kinematics</p>
+            <h2>Which way should each joint turn?</h2>
+            <p>One target position. Three joint angles to find.</p>
+            <dl id="angles"></dl>
+          </article>
+          <article hidden>
+            <p class="label">The first placement / P1</p>
+            <h2 id="landing"></h2>
+            <p id="landingNote"></p>
+            <a href="#swarm" class="begin">See how the swarm finds the angles ↓</a>
+          </article>
+        </div>
+        <div class="story-machine">
+          <canvas id="transferView" aria-label="Recorded straight-line transfer, controlled by scrolling"></canvas>
+          <div class="story-time" id="sampleTime"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="swarm" aria-labelledby="searchHeading">
+      <div class="wrap swarm-layout">
+        <div class="swarm-copy">
+          <p class="label">Particle swarm optimisation / First lift</p>
+          <h2 id="searchHeading">How do 10 particles find one point?</h2>
+          <p>Each dot shows where one set of three joint angles would put the gripper.</p>
+          <div class="focus-controls">
+            <label>Follow <select id="particle"></select></label>
+            <label><input type="checkbox" id="allTrails" checked> All trails</label>
+          </div>
+          <p id="angleGuess"></p>
+          <dl id="searchStats">
+            <div><dt>Current error</dt><dd id="particleNow"></dd></div>
+            <div><dt>Personal best</dt><dd id="personal"></dd></div>
+            <div><dt>Swarm best</dt><dd id="global"></dd></div>
+          </dl>
+          <p class="swarm-explain">Particles follow their own best pose and the best pose found by the group.</p>
+        </div>
+        <div class="swarm-view">
+          <div class="swarm-top"><span id="swarmCount"></span><button id="swarmReset">Reset view</button></div>
+          <canvas id="cloud" tabindex="0" aria-label="Rotatable 3D scatter plot of gripper positions in millimetres. Drag or use the arrow keys."></canvas>
+          <div class="cloud-key">
+            <span><b class="mark-point"></b>Selected</span><span><b class="mark-target"></b>Target</span><span><b class="mark-best"></b>Swarm best</span>
+          </div>
+          <div class="swarm-play">
+            <button id="swarmPlay" class="primary">Play</button>
+            <input type="range" min="0" value="0" id="swarmSlider" aria-label="Swarm iteration">
+            <button id="swarmStart">Restart</button>
+          </div>
+          <p id="searchNote"></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap chapter" id="pso">
+      <p class="label">PSO / First 20 ms of the lift</p>
+      <h2>How fast does the swarm reduce error?</h2>
+      <div class="analysis">
+        <div>
+          <div class="key"><span>30 runs</span><span class="solid">Median</span></div>
+          <div class="plot" id="convergence"></div>
+          <div class="probe">
+            <label for="iteration">Round <output id="iterationValue"></output></label>
+            <input type="range" id="iteration" min="0" max="25" step="1" value="25">
+            <p id="medianNote"></p>
+          </div>
+        </div>
+        <aside>
+          <h3>One search every 20 ms</h3>
+          <p>Three angles give one gripper position. The distance to the target is the error.</p>
+          <p>10 starting poses + 25 rounds of 10. Both methods test 260 poses per step.</p>
+          <a class="begin" href="#compare">Watch both arms ↓</a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="wrap chapter" id="compare">
+      <div class="chart-head"><p class="label">Side by side / Seed 0</p>
+        <label>Speed <select id="pairSpeed"></select></label>
+      </div>
+      <h2>Same tray, two searches</h2>
+      <p>Search replay · First 20 ms in slow motion.</p>
+      <div class="cloud-key pair-key">
+        <span><b class="mark-target"></b>Target</span><span><b class="mark-best"></b>Swarm best</span>
+      </div>
+      <div class="twins">
+        <div><div class="compare-head"><h3>PSO</h3><strong id="psoNow"></strong></div>
+          <div class="pair-scene"><canvas id="psoView" aria-label="PSO tray replay"></canvas>
+            <div class="zoom-search">
+              <span class="search-tag" id="psoTag"></span>
+              <canvas id="psoSearch" aria-label="10 particles share their best pose."></canvas>
+              <span id="psoRound"></span>
+            </div>
+          </div>
+          <canvas class="trace" id="psoTrace" aria-label="PSO tracking error in millimetres over seconds"></canvas>
+          <p>10 particles share their best pose.</p></div>
+        <div><div class="compare-head"><h3>SA</h3><strong id="saNow"></strong></div>
+          <div class="pair-scene"><canvas id="saView" aria-label="Simulated annealing tray replay"></canvas>
+            <div class="zoom-search">
+              <span class="search-tag" id="saTag"></span>
+              <canvas id="saSearch" aria-label="One chain accepts or rejects each move."></canvas>
+              <span id="saRound"></span>
+            </div>
+          </div>
+          <canvas class="trace" id="saTrace" aria-label="SA tracking error in millimetres over seconds"></canvas>
+          <p>One chain accepts or rejects each move.</p></div>
+      </div>
+      <div class="compare-bar"><button id="playPair" class="primary">Pause</button>
+        <label><output id="pairTime"></output><input type="range" min="0" step="1" id="pairSlider" aria-label="Time for both replays"></label>
+        <select id="playRate" aria-label="Replay rate"><option value=".25">¼ speed</option><option value="1" selected>1× speed</option><option value="4">4× speed</option></select>
+        <button id="peak">Largest gap</button>
+      </div>
+      <p id="pairNote"></p>
+    </section>
+
+    <section class="wrap chapter" id="paths">
+      <p class="label">Results / 30 runs per speed and method</p>
+      <h2>Which method tracked more closely?</h2>
+      <div class="analysis">
+        <div><div class="key"><span class="solid">PSO</span><span class="sa">SA</span></div>
+          <div class="plot" id="sweep"></div></div>
+        <aside><h3>Worst tracking error</h3>
+          <div class="tabs" id="resultSpeed"></div>
+          <h3 id="saving"></h3><p id="difference"></p>
+          <p>Each bar shows the worst sample in 30 trays.</p></aside>
+      </div>
+      <h3>Accuracy and computing time</h3>
+      <table><thead><tr><th>Speed<br>(mm/s)</th><th>Method</th><th>Max error<br>(mm)</th><th>Mean solve<br>(ms)</th><th>Full trays<br>passed</th><th>Motion<br>(s)</th></tr></thead><tbody id="values"></tbody></table>
+      <p id="tableNote"></p>
+      <button id="saveCsv">Download all 180 runs</button>
+    </section>
+
+    <section class="wrap chapter" id="why">
+      <div class="results">
+        <div><p class="label">Why PSO / Our recommendation</p>
+          <h2><svg class="crown" aria-hidden="true" viewBox="0 0 64 52"><path fill="currentColor" d="M4 12 20 24 32 4 44 24 60 12 54 40H10Z M10 44H54V50H10Z"/><circle cx="4" cy="11" r="4"/><circle cx="32" cy="5" r="4"/><circle cx="60" cy="11" r="4"/></svg>PSO stays closer to the path.</h2>
+          <p id="whyText"></p><p>Both passed. PSO had the smaller peak error at every speed.</p>
+        </div>
+        <div><h3>Reduction in worst error vs SA</h3><div id="reductions"></div><p id="whyTiming"></p><a class="begin" href="#decision">Test a tighter limit ↓</a></div>
+      </div>
+    </section>
+    <section class="wrap chapter" id="decision">
+      <p class="label">Engineering improvements / What if</p>
+      <h2>How many trays pass a tighter limit?</h2>
+      <div class="results decision-grid">
+        <div>
+          <label>Commanded speed<select id="trySpeed"></select></label>
+          <label for="tolerance">Tracking limit <output id="tryRate"></output></label>
+          <input id="tolerance" type="range" min="0.1" max="0.3" step="0.01" value="0.30">
+          <div class="presets"><button id="tighter">0.20 mm</button><button id="original">0.30 mm</button></div>
+          <p>Same recorded paths. Original target · 1 mm.</p>
+        </div>
+        <div><h3>Full trays within the limit</h3><div id="passBars"></div><p id="tryNote"></p></div>
+      </div>
+    </section>
+    <section class="wrap chapter" id="optima">
+      <div class="closing">
+        <div>
+          <p class="label">Engineering improvements / Search strategy</p>
+          <h2>Is there a better solution?</h2>
+          <dl><div><dt>Local optimum</dt><dd>Best nearby</dd></div>
+            <div><dt>Global optimum</dt><dd>Best overall</dd></div></dl>
+          <p>Next test · Restart some particles when progress stalls. Check whether the error drops.</p>
+          <p class="hint">The swarm’s best pose may still be local.</p>
+        </div>
+        <div class="landscape">
+          <p class="label">Concept only · Not measured data</p>
+          <svg viewBox="0 0 460 310" role="img" aria-label="Illustration of two minima. One search settles in a shallow valley and a wider search reaches a lower valley.">
+            <path class="axes" d="M30 26V275H443"/>
+            <text x="37" y="21">Error</text><text x="442" y="301" text-anchor="end">Candidate poses</text>
+            <path id="valleys" d="M33 60 C63 62 66 160 125 160 S192 80 223 80 S273 244 337 244 S406 120 440 96"/>
+            <path class="guide" d="M125 160v50 M337 244v-67"/>
+            <text x="125" y="231" text-anchor="middle">Local optimum</text>
+            <text x="337" y="166" text-anchor="middle">Global optimum</text>
+            <circle cx="125" cy="160" r="6" fill="var(--ink)"/>
+            <circle cx="337" cy="244" r="6" fill="var(--accent)"/>
+            <circle id="localDot" r="9" fill="var(--ink)"/>
+            <circle id="globalDot" r="9" fill="var(--accent)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <section class="wrap chapter" id="scope">
+      <p class="label">Conclusion / Position-only simulation</p>
+      <div class="closing"><div>
+        <h2>Choose PSO for a wider accuracy margin.</h2>
+        <p id="takeHome"></p><p id="tradeoff"></p>
+        <p>Assumed motor limits · No collision, orientation or hardware tests.</p>
+        <a class="begin" href="#workstation">Return to the workstation ↑</a></div>
+        <canvas id="finishView" aria-label="All nine chips loaded in the tray"></canvas>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>Group 09 · KKMM4843</span><a href="#pageStart">Back to top ↑</a></footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script src="vendor/three.min.js"></script>
+  <script src="tray.js"></script>
+  <script src="workstation.js"></script>
+  <script src="charts.js"></script>
+  <script src="story.js"></script>
+  <script src="factory.js"></script>
+  <script src="swarm.js"></script>
+  <script src="motion.js"></script>
+  <script src="opening.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

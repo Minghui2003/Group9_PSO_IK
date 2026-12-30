@@ -1,0 +1,5 @@
+flowchart TD
+ A[Fixed pickup] --> B[Lift] --> C[Straight transfer] --> D[Lower and release] --> E[Return]
+ E --> F{Nine slots filled?}
+ F -->|No| A
+ F -->|Yes| G[Record full tray cycle]

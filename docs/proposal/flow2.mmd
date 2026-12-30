@@ -1,0 +1,6 @@
+flowchart TD
+ A[Same waypoints and speed] --> B[PSO]
+ A --> C[Simulated annealing]
+ B --> E[Check position and motor constraints]
+ C --> E
+ E --> F[Compare errors, success rate and timing across seeds]
