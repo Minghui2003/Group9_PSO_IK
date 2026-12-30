@@ -79,6 +79,7 @@ function createMotion(data){
 function searchPair(record){
   const $=id=>document.getElementById(id);
   const target=record.target, swarm=record.frames, chains=record.sa;
+  const last=swarm.length-1, count=swarm[0].costs.length;
   const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
   const extent=Math.max(...swarm.concat(chains).flatMap(f=>f.costs));
   const best=[];
@@ -124,7 +125,7 @@ function searchPair(record){
       }
       const point=mix(now.positions[j],next.positions[j],u);
       line(now.positions[j],point,accent,1.6);
-      if(!pso && n<12 && !next.accepted[j]){
+      if(!pso && n<last && !next.accepted[j]){
         const trial=next.trials[j];
         ctx.setLineDash([3,4]);line(point,trial,"#ffbe9199");ctx.setLineDash([]);
         const [tx,ty]=project(trial);
@@ -135,14 +136,14 @@ function searchPair(record){
       ctx.fillStyle=accent;ctx.fill();
     }
     searchMarkers(ctx,[w/2,h/2],pso?project(best[n].point):null,true);
-    $(id+"Tag").textContent=pso?"20 particles":"Chain "+(chain+1)+" / 20";
+    $(id+"Tag").textContent=pso?count+" particles":"Chain "+(chain+1)+" / "+count;
     $(id+"Round").textContent=pso?"Best "+best[n].error.toFixed(3)+" mm":
-      (n===12?"End of search":next.accepted[chain]?"Accept move":"Reject move");
+      (n===last?"End of search":next.accepted[chain]?"Accept move":"Reject move");
   }
   function draw(seconds){
     const cycle=10;
-    const round=Math.min(12,(seconds%cycle)/.72),n=Math.floor(round),u=round-n;
-    const chain=Math.floor(seconds/cycle)%20;
+    const round=Math.min(last,(seconds%cycle)*last/8.6),n=Math.floor(round),u=round-n;
+    const chain=Math.floor(seconds/cycle)%count;
     render("pso",swarm,n,u*u*(3-2*u),chain);
     render("sa",chains,n,u*u*(3-2*u),chain);
   }

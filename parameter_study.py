@@ -4,8 +4,9 @@ Every setting uses the same 260 poses per 20 ms step, at 400 mm/s.
 
 1. Change one setting at a time and keep the others as they are (30 trays each).
 2. Give both methods the same tuning effort: 40 random settings, 5 trays each.
-3. Run the project settings and the best tuned settings on 30 new trays.
+3. Run the first settings, the best tuned settings and the final settings on 30 new trays.
 
+The final settings are the tuned ones with rounded numbers. The main program uses them.
 The seeds here are different from the seeds 0-29 used for the main results.
 """
 import json
@@ -23,9 +24,13 @@ ONE_BY_ONE = range(1000, 1030)
 TUNING = range(2000, 2005)
 CONFIRM = range(3000, 3030)
 
-# The settings used in pso_ik/tray_solvers.py
+# The settings the project started with. results/tray_full.json was recorded with them.
 PSO = dict(size=20, w_start=0.9, w_end=0.4, c1=1.5, c2=1.5)
 SA = dict(size=20, step=0.25, shrink=0.8, temp=1.0, cooling=0.7)
+
+# The settings now used in pso_ik/tray_solvers.py
+FINAL = dict(PSO=dict(size=10, w_start=0.6, w_end=0.5, c1=1.5, c2=1.5),
+             SA=dict(size=10, step=0.3, shrink=0.95, temp=0.06, cooling=0.6))
 
 PSO_CHANGES = dict(
     size=[dict(size=n) for n in (10, 13, 20, 26, 52)],
@@ -124,16 +129,20 @@ def random_settings(method, rng):
 
 
 def study():
-    # Same code path as the project: the default settings must repeat the recorded trays exactly.
-    recorded = json.loads((Path(__file__).parent / "results/tray_full.json").read_text())
-    report = dict(speed_mm_s=SPEED, poses_per_step=BUDGET, project=dict(PSO=PSO, SA=SA),
+    # This file must give the same trays as the real solvers, for both the first and the final settings.
+    results = Path(__file__).parent / "results"
+    recorded = [(json.loads((results / name).read_text()), settings) for name, settings in
+                (("tray_full.json", dict(PSO=PSO, SA=SA)), ("pair_tray_full.json", FINAL))]
+    report = dict(speed_mm_s=SPEED, poses_per_step=BUDGET, first=dict(PSO=PSO, SA=SA), final=FINAL,
                   one_by_one=[], tuning={}, confirm=[])
     with ProcessPoolExecutor() as pool:
-        for method, base in (("PSO", PSO), ("SA", SA)):
-            row = next(r for r in recorded["results"] if r["method"] == method and r["speed_mm_s"] == SPEED)
-            for seed in (0, 1):
-                assert np.isclose(load_tray((method, base, seed))[0], row["runs"][seed]["max_mm"], atol=1e-9)
-        print("Project settings repeat the recorded trays")
+        for record, settings in recorded:
+            for method in ("PSO", "SA"):
+                row = next(r for r in record["results"] if r["method"] == method and r["speed_mm_s"] == SPEED)
+                for seed in (0, 1):
+                    peak = load_tray((method, settings[method], seed))[0]
+                    assert np.isclose(peak, row["runs"][seed]["max_mm"], atol=1e-9)
+        print("The first and final settings repeat the recorded trays")
 
         for method, base, changes in (("PSO", PSO, PSO_CHANGES), ("SA", SA, SA_CHANGES)):
             for name, options in changes.items():
@@ -142,7 +151,8 @@ def study():
                     report["one_by_one"].append(dict(setting=name, change=change, **result))
                     print(method, name, change, f"mean peak {result['mean_peak_mm']:.4f} mm", flush=True)
 
-        finalists = [("PSO", "project", PSO), ("SA", "project", SA), ("Random", "random search", {})]
+        finalists = [("PSO", "first", PSO), ("SA", "first", SA), ("Random", "random search", {}),
+                     ("PSO", "final", FINAL["PSO"]), ("SA", "final", FINAL["SA"])]
         for method in ("PSO", "SA"):
             rng = np.random.default_rng(9)
             tried = [summarise(pool, method, random_settings(method, rng), TUNING) for _ in range(40)]

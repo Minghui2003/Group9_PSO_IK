@@ -110,7 +110,7 @@ function createCharts(data,animation) {
       line(left,y(value),right,y(value),exponent===0?"limit":"grid");
       text(left-9,y(value)+5,Number(value.toPrecision(3)),"end","tick");
     }
-    const step=w<550?2:1;
+    const step=xs.length>15?5:w<550?2:1;
     for(let k=0;k<=xs.at(-1);k+=step) text(x(k),bottom+24,k,"middle","tick");
     text((left+right)/2,382,"Iteration (count)","middle","strong");
     function path(series,highlight) {
@@ -241,7 +241,7 @@ function createCharts(data,animation) {
     if(!animation.running || document.hidden)return;
     if(now>hold.curve && probe.oninput && !probe.matches(":active")){
       round=(round+dt)%9000;
-      const i=Math.min(samples.length-1,Math.floor(round/540));
+      const i=Math.min(samples.length-1,Math.floor(round*(samples.length-1)/6500));
       if(+probe.value!==i){probe.value=i;probe.oninput()}
     }
     if(now>hold.results && $("tooltip").hidden){

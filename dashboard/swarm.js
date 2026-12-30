@@ -5,7 +5,7 @@ function createSwarm(data, replay, animation) {
   const slider=$("swarmSlider"), select=$("particle"), play=$("swarmPlay");
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const frames=replay.frames, target=replay.target;
-  const last=frames.length-1, count=frames[0].positions.length;
+  const last=frames.length-1, count=frames[0].positions.length, pace=6500/last;
   const distance=p=>Math.hypot(...p.map((v,j)=>v-target[j]));
   const best=[], personal=[];
   // Preserve historical bests even if a particle moves away again.
@@ -139,12 +139,12 @@ function createSwarm(data, replay, animation) {
     if(!playing)return;
     if(index===last){
       if(now-previous>=1800){previous=now;display(0)}
-    }else if(now-previous>=510){
+    }else if(now-previous>=pace){
       previous=now;
       display(index+1);
 
     }else if(!reduced.matches){
-      const t=Math.min(1,(now-previous)/510);
+      const t=Math.min(1,(now-previous)/pace);
       draw(t*t*(3-2*t));
     }
     playingId=requestAnimationFrame(animate);

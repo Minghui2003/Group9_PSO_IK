@@ -130,7 +130,7 @@
       <div class="wrap swarm-layout">
         <div class="swarm-copy">
           <p class="label">Particle swarm optimisation / First lift</p>
-          <h2 id="searchHeading">How do 20 particles find one point?</h2>
+          <h2 id="searchHeading">How do 10 particles find one point?</h2>
           <p>Each dot shows where one set of three joint angles would put the gripper.</p>
           <div class="focus-controls">
             <label>Follow <select id="particle"></select></label>
@@ -168,14 +168,14 @@
           <div class="plot" id="convergence"></div>
           <div class="probe">
             <label for="iteration">Round <output id="iterationValue"></output></label>
-            <input type="range" id="iteration" min="0" max="12" step="1" value="12">
+            <input type="range" id="iteration" min="0" max="25" step="1" value="25">
             <p id="medianNote"></p>
           </div>
         </div>
         <aside>
           <h3>One search every 20 ms</h3>
           <p>Three angles give one gripper position. The distance to the target is the error.</p>
-          <p>20 starting poses + 12 rounds of 20. Both methods test 260 poses per step.</p>
+          <p>10 starting poses + 25 rounds of 10. Both methods test 260 poses per step.</p>
           <a class="begin" href="#compare">Watch both arms ↓</a>
         </aside>
       </div>
@@ -195,12 +195,12 @@
           <div class="pair-scene"><canvas id="psoView" aria-label="PSO tray replay"></canvas>
             <div class="zoom-search">
               <span class="search-tag" id="psoTag"></span>
-              <canvas id="psoSearch" aria-label="20 particles share their best pose."></canvas>
+              <canvas id="psoSearch" aria-label="10 particles share their best pose."></canvas>
               <span id="psoRound"></span>
             </div>
           </div>
           <canvas class="trace" id="psoTrace" aria-label="PSO tracking error in millimetres over seconds"></canvas>
-          <p>20 particles share their best pose.</p></div>
+          <p>10 particles share their best pose.</p></div>
         <div><div class="compare-head"><h3>SA</h3><strong id="saNow"></strong></div>
           <div class="pair-scene"><canvas id="saView" aria-label="Simulated annealing tray replay"></canvas>
             <div class="zoom-search">

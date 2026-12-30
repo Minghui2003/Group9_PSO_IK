@@ -78,8 +78,8 @@ sub{font-size:.7em}
     <div class="step"><h3>4. Next target</h3>The point the gripper should reach now.</div>
     <div class="step"><h3>5. Allowed angles</h3>Only what the motors can reach in 20&nbsp;ms.</div>
     <div class="fork">
-      <div class="pso"><h3>6. PSO</h3>20 particles share the best pose. 260 tries.</div>
-      <div class="sa"><h3>6. SA</h3>20 separate chains cool down. 260 tries.</div>
+      <div class="pso"><h3>6. PSO</h3>10 particles share the best pose. 260 tries.</div>
+      <div class="sa"><h3>6. SA</h3>10 separate chains cool down. 260 tries.</div>
     </div>
     <div class="step"><h3>7. Move</h3>Use the pose with the smallest error and record it.</div>
     <div class="back"><span>Repeat until all nine slots are filled</span></div>
@@ -94,27 +94,27 @@ sub{font-size:.7em}
 <section id="search">
   <h1>Inside one 20&nbsp;ms search</h1>
   <p class="lead">One pose is three joint angles. Its score is the distance from the gripper to the target in mm.</p>
-  <div class="start"><b>Same start for both:</b> 20 poses inside the allowed angles. One continues the last motion, 19 are random.</div>
+  <div class="start"><b>Same start for both:</b> 10 poses inside the allowed angles. One continues the last motion, 9 are random.</div>
   <div class="cols">
     <div class="col pso"><header><h2>PSO</h2>Particles learn from each other</header><ol>
       <li><i>1</i><div><b>Remember.</b> Each particle keeps its own best pose. The swarm keeps the best pose of all.</div></li>
       <li><i>2</i><div><b>Set the speed.</b> Old speed, plus a pull to its own best, plus a pull to the swarm best.<span class="eq">v = w·v + 1.5·r<sub>1</sub>·(own − θ) + 1.5·r<sub>2</sub>·(swarm − θ)</span></div></li>
       <li><i>3</i><div><b>Move.</b> Take the step and stay inside the allowed angles.<span class="eq">θ = θ + v</span></div></li>
-      <li><i>4</i><div><b>Slow down.</b> Search widely first, then closely.<span class="eq">w falls from 0.9 to 0.4</span></div></li>
-    </ol><div class="again">Repeat for 12 rounds</div></div>
+      <li><i>4</i><div><b>Slow down.</b> The old speed counts less each round, so moves settle.<span class="eq">w falls from 0.6 to 0.5</span></div></li>
+    </ol><div class="again">Repeat for 25 rounds</div></div>
     <div class="col sa"><header><h2>SA</h2>Chains search alone</header><ol>
       <li><i>1</i><div><b>Remember.</b> Each chain keeps its current pose. The best pose seen by any chain is saved.</div></li>
       <li><i>2</i><div><b>Try a nearby pose.</b> Add a random step to each angle, inside the allowed angles.<span class="eq">new θ = θ + step × random</span></div></li>
       <li><i>3</i><div><b>Accept or reject.</b> A better pose is always accepted. A worse one only by chance.<span class="eq">chance = exp(−increase in error / T)</span></div></li>
-      <li><i>4</i><div><b>Cool down.</b> Take smaller steps and accept fewer worse poses.<span class="eq">T × 0.7 and step × 0.8</span></div></li>
-    </ol><div class="again">Repeat for 12 rounds</div></div>
+      <li><i>4</i><div><b>Cool down.</b> Take smaller steps and accept fewer worse poses.<span class="eq">T × 0.6 and step × 0.95</span></div></li>
+    </ol><div class="again">Repeat for 25 rounds</div></div>
   </div>
   <div class="end"><b>Answer:</b> the pose with the smallest error out of 260 is sent to the arm.</div>
 </section>
 
 <section id="parameters">
   <h1>What happens when one setting changes?</h1>
-  <p class="lead">Average peak error in mm over 30 trays at 400 mm/s. Shorter is better. The bright bar is the setting we use.</p>
+  <p class="lead">Average peak error in mm over 30 trays at 400 mm/s. Shorter is better. The bright bar is the setting we started with.</p>
   <h2 class="name pso">PSO</h2>
   <div class="panels pso">
     <div><h3>Particles × rounds</h3><p><span>10 × 25</span><i><b style="width:13.8%"></b></i><em>0.055</em></p><p><span>13 × 19</span><i><b style="width:19.8%"></b></i><em>0.079</em></p><p class="ours"><span>20 × 12</span><i><b style="width:23.0%"></b></i><em>0.092</em></p><p><span>26 × 9</span><i><b style="width:29.8%"></b></i><em>0.119</em></p><p><span>52 × 4</span><i><b style="width:45.8%"></b></i><em>0.183</em></p></div>

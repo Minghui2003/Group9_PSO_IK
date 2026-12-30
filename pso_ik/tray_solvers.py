@@ -3,8 +3,10 @@ import numpy as np
 
 from .kinematics import forward_kinematics_batch
 
-SIZE = 20
-ROUNDS = 12
+# 10 starting poses + 25 rounds of 10 = 260 poses per 20 ms step.
+# Settings tuned with parameter_study.py on seeds that the main runs never use.
+SIZE = 10
+ROUNDS = 25
 
 
 def solve(method, target, low, high, prediction, start_rng, rng):
@@ -24,12 +26,12 @@ def solve(method, target, low, high, prediction, start_rng, rng):
 
 
 def anneal(angles, error, low, high, rng, trace=None):
-    # Run 20 independent searches together. Each keeps its own current pose.
+    # Run SIZE independent searches together. Each keeps its own current pose.
     scores = error(angles)
     best = angles[scores.argmin()].copy()
     best_error = scores.min()
-    temperature = max(float(scores.std()), 1e-9)  # same units as error (mm)
-    step_size = 0.25 * (high - low)
+    temperature = max(0.06 * float(scores.std()), 1e-9)  # same units as error (mm)
+    step_size = 0.3 * (high - low)
 
     for _ in range(ROUNDS):
         trial = np.clip(angles + rng.normal(size=angles.shape) * step_size, low, high)
@@ -45,8 +47,8 @@ def anneal(angles, error, low, high, rng, trace=None):
         if scores[winner] < best_error:
             best = angles[winner].copy()
             best_error = scores[winner]
-        temperature *= 0.7
-        step_size *= 0.8
+        temperature *= 0.6
+        step_size *= 0.95
     return best
 
 
@@ -77,7 +79,7 @@ def pso(angles, error, low, high, rng, trace=None):
     if trace is not None:
         trace.append(angles.copy())
     for step in range(ROUNDS):
-        inertia = 0.9 - 0.5 * step / (ROUNDS - 1)
+        inertia = 0.6 - 0.1 * step / (ROUNDS - 1)
         memory = rng.random(angles.shape) * (personal - angles)
         social = rng.random(angles.shape) * (best - angles)
         velocity = inertia * velocity + 1.5 * memory + 1.5 * social
