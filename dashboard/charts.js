@@ -209,11 +209,11 @@ function createCharts(data,animation) {
   $("whyText").textContent="At 400 mm/s, PSO left "+mm(data.limit-p.worst_mm)+" of margin. SA left "+mm(data.limit-sa.worst_mm)+".";
   $("whyTiming").textContent="At 400 mm/s, SA took "+mean(sa).toFixed(4)+" ms per solve and PSO took "+mean(p).toFixed(4)+" ms. Both averages were below 20 ms.";
   $("takeHome").textContent="90/90 trays passed per method. At 400 mm/s, PSO peaked at "+mm(p.worst_mm)+".";
-  $("tradeoff").textContent="Same motion time · "+p.motion_s.toFixed(2)+" s. SA solved faster at this speed.";
+  $("tradeoff").textContent="Same motion time · "+p.motion_s.toFixed(2)+" s. "+(mean(p)<mean(sa)?"PSO":"SA")+" solved slightly faster at this speed.";
   function check(){
     const limit=+$("tolerance").value,s=+$("trySpeed").value;
     $("tryRate").textContent=limit.toFixed(2)+" mm";
-    $("original").setAttribute("aria-pressed",limit===.5);
+    $("original").setAttribute("aria-pressed",limit===.3);
     $("tighter").setAttribute("aria-pressed",limit===.2);
     const counts=methods.map(m=>row(s,m).runs.filter(r=>r.max_mm<=limit).length);
     if(!$("passBars").children.length){
@@ -228,7 +228,7 @@ function createCharts(data,animation) {
   }
   $("trySpeed").value=400;
   $("trySpeed").onchange=$("tolerance").oninput=check;
-  $("original").onclick=()=>{$("tolerance").value=.5;check()};
+  $("original").onclick=()=>{$("tolerance").value=.3;check()};
   $("tighter").onclick=()=>{$("tolerance").value=.2;check()};
   check();
   new ResizeObserver(curves).observe($("convergence"));
@@ -255,7 +255,7 @@ function createCharts(data,animation) {
       testClock+=dt;
       if(testClock>=5800){
         testClock=0;
-        $("tolerance").value=+$("tolerance").value===.5 ? .2 : .5;
+        $("tolerance").value=+$("tolerance").value===.3 ? .2 : .3;
         check();
       }
     }

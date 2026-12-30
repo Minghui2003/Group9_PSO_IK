@@ -111,12 +111,12 @@ function createStory(data,animation) {
     }
     ctx.setTransform(scale,0,0,scale,0,0);
     ctx.clearRect(0,0,w,h);
-    const x=i=>4+(w-8)*i/(errors.length-1), y=e=>h-21-e*(h-41)/.5;
+    const x=i=>4+(w-8)*i/(errors.length-1), y=e=>h-21-e*(h-41)/.3;
     ctx.textAlign="left";ctx.fillStyle="#dee9e1";ctx.font="600 14px Barlow";
-    ctx.fillText("0.5 mm",4,15);ctx.fillText("0 s",4,h-3);
+    ctx.fillText("0.3 mm",4,15);ctx.fillText("0 s",4,h-3);
     ctx.textAlign="right";ctx.fillText(((errors.length-1)*data.dt).toFixed(2)+" s",w-4,h-3);
     ctx.strokeStyle="#65736b";ctx.lineWidth=1;
-    for(const n of [0,.5]){ctx.beginPath();ctx.moveTo(4,y(n));ctx.lineTo(w-4,y(n));ctx.stroke()}
+    for(const n of [0,.3]){ctx.beginPath();ctx.moveTo(4,y(n));ctx.lineTo(w-4,y(n));ctx.stroke()}
     ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.6;
     for(let i=0;i<=frame;i++)ctx.lineTo(x(i),y(errors[i]));
     ctx.stroke();ctx.fillStyle=color;
