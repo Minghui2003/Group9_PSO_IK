@@ -1,147 +1,115 @@
-# Group 9 – PSO Inverse Kinematics for a 3-DOF Pick-and-Place Arm
+# 3-DOF Robot Tray Loading with PSO and SA
 
-KKMM4843 Artificial Intelligence in Manufacturing, Semester I 2026/2027.
+**Group 09** · KKMM4843 AI in Manufacturing, Universiti Kebangsaan Malaysia<br>
+WONG MING HUI (A202101)<br>
+AHMAD NUR HAIKAL BIN AHMAD MALEKKI (A202944)<br>
+ALIA NADHIRA BINTI ROSAFENDI (A203653)
 
-Particle Swarm Optimisation (PSO) finds the joint angles (θ1 base, θ2 shoulder,
-θ3 elbow) that place the gripper at a target point (x, y, z). Position only;
-orientation is out of scope. The project focuses on **straight-line and circular
-paths**, made harder in two industrial ways:
+**Lecturers**<br>
+PROF. MADYA IR. DR. RIZAUDDIN BIN RAMLI<br>
+DR. NURHASYIMAH BINTI ABD AZIZ
 
-- **Extension A – real-time tracking with motor limits.** Every joint has a
-  maximum speed and acceleration, and the controller must solve IK at 50 Hz.
-  How fast can each path be followed within 1 mm?
-- **Extension C – build errors and calibration.** A real arm is never exactly
-  the drawing. How much does the path drift, and can PSO calibrate it back?
+## ▶ [Open the live 3D website](https://minghui2003.github.io/Group9_PSO_IK/)
 
-## Folder layout
+<p align="center"><a href="https://minghui2003.github.io/Group9_PSO_IK/"><img src="docs/img/tray.gif" width="900" alt="Orange arm transferring components from a fixed pickup to a nine-slot tray"></a></p>
 
-```
-Group9_PSO_IK/
-├── main.py                 runs everything (Objective i, ii, Extension A, C)
-├── requirements.txt
-├── vscode-config/          VS Code settings; rename to .vscode (optional)
-├── pso_ik/
-│   ├── config.py           arm size, joint limits, motor limits, PSO settings  <- edit here
-│   ├── kinematics.py       DH forward kinematics, joint-limit penalty P(θ)
-│   ├── pso.py              PSO IK solver, Eq. (1) cost and Eq. (2) velocity update
-│   ├── trajectory.py       the 5 test paths (lines and circles), basic tracking
-│   ├── realtime.py         Extension A: 50 Hz tracking under speed/acceleration limits
-│   ├── robustness.py       Extension C: build errors, noise, PSO calibration
-│   └── analytical.py       closed-form IK, only used to check the PSO answers
-├── tests/test_pso_ik.py    11 checks (pytest)
-├── results/                summary.json + figures for the report (generated)
-└── dashboard/              interactive web dashboard (index.html, app.js, data.js)
-```
+[Watch the full tray replay (MP4)](docs/img/tray.mp4) · [Recorded results](results/tray_full.json) · [Proposal](docs/proposal/Group9_PSO_Proposal_names_filled.docx)
 
-## Setup in VS Code (Windows)
+The animation redraws the recorded PSO joint angles at **400 mm/s**, seed 0, at 2× speed. The website lets you rotate the workstation and compare both arms on the same clock.
 
-1. Install Python 3.10 or newer from python.org (tick "Add python.exe to PATH").
-2. In VS Code: **File > Open Folder** and pick `Group9_PSO_IK`.
-3. Open a terminal (**Terminal > New Terminal**) and run:
+> **Result** — Both methods filled all nine slots at 400 mm/s within 1 mm. PSO reduced the worst tracking error by **84.6%** at that speed. SA took less computation time per step.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
+## What are we trying to solve?
 
-If PowerShell blocks `activate`, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then try again.
+An electronics workstation feeds components from one pickup point into a 3 × 3 tray. Each slot is a different distance away. Can the arm move faster and still stay on its path?
 
-## Run
+1. Develop and validate position-only inverse kinematics for a simulated three-joint arm following straight segments to all nine slots.
+2. Compare particle swarm optimisation (PSO) and simulated annealing (SA) on placement success, peak tracking error, solver time and tray motion time. Find the fastest tested command that meets the 1 mm limit.
 
-```powershell
-python main.py            # everything, about 1 minute
-python main.py --quick    # fewer speeds and arms, about 15 s
-python -m pytest          # run the tests
+## How the simulation works
+
+```mermaid
+flowchart TD
+    A["Set arm geometry and check reachability with analytical IK"] --> B["Select speed and seed"]
+    B --> C["Plan nine cycles · lift, transfer, lower, release and return"]
+    C --> D["Sample the next XYZ target every 20 ms"]
+    D --> E["Bound joint angles by position, speed and acceleration"]
+    E --> P["PSO · 20 particles share their best solution"]
+    E --> S["SA · 20 chains cool independently"]
+    P --> F["For each arm, apply its best pose and record XYZ error"]
+    S --> F
+    F --> G{"Tray motion complete?"}
+    G -- No --> D
+    G -- Yes --> H{"All speeds and seeds tested?"}
+    H -- No --> B
+    H -- Yes --> I["Compare tolerances, peak error and solver time"]
+    classDef focus fill:#cefa65,color:#101b16,stroke:#cefa65
+    classDef cell fill:#12271f,color:#effaf4,stroke:#75bc99
+    class A,B,C,D,E,F,G,H cell
+    class P,I focus
+    style S fill:#ffc090,color:#101b16,stroke:#ffc090
 ```
 
-Then open `dashboard/index.html` in your browser (double-click it).
+**The search.** Each candidate contains base, shoulder and elbow angles. Forward kinematics gives the gripper position. The solver minimises its Euclidean distance from the target in millimetres. Each method gets 20 initial evaluations and 12 rounds of 20 more, or **260 evaluations per waypoint**.
 
-Optional: rename `vscode-config` to `.vscode` so VS Code uses the `.venv`
-Python automatically and **F5** runs `main.py`.
-
-## The five test paths
-
-| Path | Why it is there |
+| PSO | SA |
 |---|---|
-| Straight line | Objective (ii) – (300,−150,150) → (250,200,50) mm |
-| Flat circle | Objective (ii) – centre (300,0,150), radius 80 mm |
-| Tilted circle (35°) | gluing / deburring around a sloped part: all three joints work together |
-| Edge-of-reach circle | radius 100 mm, far side at 96 % of the arm's reach: hard IK region |
-| Line past the base | passes 60 mm from the base axis: the base has to spin very fast |
+| Each particle remembers its own best pose and follows the swarm's best known pose. | Each chain tests a nearby pose. Early on it can accept a worse pose to explore. |
+| The swarm shares information across particles. | As temperature falls, each chain becomes more selective. |
 
-## Results (seed 42)
+The best pose found is an estimate. Neither search guarantees the global optimum.
 
-**Objectives (proposal)**
+**The workstation.** The assumed base height is 100 mm and the links are 250 and 200 mm. Pickup is (260, −100, 80) mm. The nine destinations combine x = 220, 260, 300 with y = 60, 100, 140 at z = 80 mm. The lift is 50 mm. Motion uses a 1,200 mm/s² ramp, so short moves can finish below the commanded speed.
 
-| Measure | Result | Target |
-|---|---|---|
-| Mean position error, 300 random targets | 0.046 mm | ≤ 1 mm |
-| Success rate | 99.7 % | ≥ 95 % |
-| Straight line RMS path error | 0.008 mm | ≤ 1 mm |
-| Flat circle RMS path error | 0.008 mm | ≤ 1 mm |
+## Which method stayed closer?
 
-**Extension A – fastest speed that keeps the max error within 1 mm**
+Each row covers 30 matched seeds per method. Peak error is the largest recorded distance across the complete paths. A passing tray meets the tracking limit and all nine endpoint checks.
 
-| Path | Max speed |
-|---|---|
-| Straight line | 650 mm/s |
-| Flat circle | 400 mm/s |
-| Tilted circle (35°) | 400 mm/s |
-| Edge-of-reach circle | 400 mm/s |
-| Line past the base | 150 mm/s |
+| Command | Motion per tray | PSO peak | SA peak | PSO mean solve | SA mean solve | Trays passed at 1 mm (PSO / SA) |
+|---|---:|---:|---:|---:|---:|---:|
+| 100 mm/s | 59.80 s | 0.1006 mm | 0.5086 mm | 0.4134 ms | 0.4156 ms | 30 / 30 |
+| 200 mm/s | 36.60 s | 0.1324 mm | 0.5879 mm | 0.4072 ms | 0.4129 ms | 30 / 30 |
+| 400 mm/s | 30.48 s | 0.1098 mm | 0.7153 mm | 0.6823 ms | 0.4174 ms | 30 / 30 |
 
-Above these speeds a joint saturates (usually the base θ1 or the elbow θ3) and
-the arm falls behind the path; the error jumps from 0.01 mm to tens of mm.
-The line past the base is ~4× slower than a normal line even though it is
-straight: close to the base axis a small sideways move needs a large base
-rotation (θ1 speed ≈ v / distance from the axis).
+**180 trays, 1,620 successful placements.** Both methods qualified at the fastest tested command. The motion schedule includes returns and excludes handling delays. Solver timing depends on the computer.
 
-**Extension C – build errors** (Monte Carlo, 200 arms per level, encoder noise 0.01°)
+### What if the tolerance tightens?
 
-| Build error (1σ) link / offset | Circle RMS, mean | Worst 5 % | Arms within 0.5 mm |
-|---|---|---|---|
-| 0 / 0° | 0.09 mm | 0.09 mm | 100 % |
-| ±0.25 mm / ±0.025° | 0.46 mm | 0.78 mm | 62 % |
-| ±0.5 mm / ±0.05° | 0.84 mm | 1.50 mm | 17 % |
-| ±1 mm / ±0.1° | 1.69 mm | 3.09 mm | 5 % |
-| ±2 mm / ±0.2° | 3.45 mm | 6.46 mm | 1 % |
+Rechecking the same 400 mm/s runs gives a clearer reason to choose PSO.
 
-**PSO calibration** (±1 mm / ±0.1° arms, 20 arms, 15 measured poses each,
-measuring noise 0.05 mm): circle RMS **1.55 mm → 0.10 mm**, line RMS
-**1.51 mm → 0.09 mm**. A second PSO with 6 unknowns (Δd1, Δa2, Δa3 and three
-encoder offsets) finds the real arm's parameters from the measured points, and
-the path is re-planned with the calibrated model.
+| Tracking limit | PSO full trays | SA full trays |
+|---|---:|---:|
+| 1.00 mm | 30/30 | 30/30 |
+| 0.50 mm | 30/30 | 22/30 |
+| 0.20 mm | 30/30 | 0/30 |
 
-Figures in `results/`: `convergence.png`, `error_histogram.png`,
-`path_tracking.png`, `paths_3d.png`, `speed_limits.png`, `joint_speeds.png`,
-`robustness_calibration.png`.
+**Recommendation** — Choose PSO for tighter tracking in this simulation. Before using the result on a real line, measure gripping delays and check motor response under load. The model covers XYZ position only. Tool orientation, collisions and hardware accuracy remain untested.
 
-## Method notes
+## Run the project
 
-- **Arm model**: standard DH table in `config.py`. Dimensions (d1 = 100,
-  a2 = 250, a3 = 200 mm) are placeholders until the group fixes the real arm.
-- **Cost (Eq. 1)**: f(θ) = ‖p_FK(θ) − p_target‖ + λ·P(θ), with λ = 1000 and
-  P(θ) the total joint-limit violation in radians.
-- **PSO (Eq. 2, Table 2)**: 30 particles, up to 100 iterations, inertia weight
-  falling linearly 0.9 → 0.4, c1 = c2 = 1.8, velocity clamped to 20 % of each
-  joint range, early stop below 0.01 mm. If a run ends above 1 mm (about 4 %
-  of targets) the swarm restarts, up to 2 times.
-- **Real-time tracking (A)**: the path is timed with a trapezoidal speed
-  profile (3000 mm/s² ramp) and sampled at 50 Hz. At each tick the PSO may only
-  search the box of angles each motor can reach in 0.02 s given its current
-  speed, its max speed (150/150/200 °/s) and max acceleration (600/600/800 °/s²);
-  particles are clipped to that box, a third start near the predicted angle,
-  and 60 iterations are allowed (a fixed time budget per tick).
-- **Build errors (C)**: a "real" arm = nominal DH + random link-length errors
-  (Δd1, Δa2, Δa3) + encoder zero offsets on all three joints; every reading
-  also gets 0.01° noise. The controller plans with the nominal model; the
-  error is measured on the real arm.
-- **Calibration (C)**: 15 random poses are "measured" (e.g. laser tracker,
-  0.05 mm noise); PSO (40 particles, 200 iterations) minimises the RMS
-  difference between the model's FK and the measurements over the 6 unknowns,
-  within ±5 mm and ±1°.
-- **Validation**: `analytical.py` gives the exact closed-form solutions; tests
-  check that the PSO answer matches one of them and that every path point is
-  reachable.
+Open [dashboard/index.html](dashboard/index.html) from a downloaded copy for offline playback. Keep the dashboard folder together. To reproduce the simulation, run these commands from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest
+python main.py --quick
+python main.py
+python export_tray.py
+```
+
+```mermaid
+flowchart LR
+    A["Install and test"] --> B["Quick check · seed 0"]
+    B --> C["Full run · seeds 0–29"]
+    C --> D["pair_tray_full.json"]
+    D --> E["export_tray.py"]
+    E --> F["dashboard/tray.js"]
+    F --> G["Open dashboard/index.html"]
+    style C fill:#12271f,color:#effaf4,stroke:#75bc99
+    style G fill:#cefa65,color:#101b16,stroke:#cefa65
+```
+
+The quick check writes a separate preview. The exporter verifies six seed-0 replays and uses the full pair file when available. Otherwise it reads the bundled [original experiment](results/tray_full.json), which also contains supplementary ACOR runs excluded from the comparison.
+
+[Experiment driver](main.py) · [Solver code](pso_ik/tray_solvers.py) · [Replay exporter](export_tray.py) · [Tests](tests/)
+

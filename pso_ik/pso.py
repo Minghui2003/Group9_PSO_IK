@@ -36,6 +36,7 @@ class IKResult:
     error: float               # position error ||p_FK - p_target|| (mm)
     iterations: int            # iterations actually run (all restarts)
     history: list = field(default_factory=list)  # best error per iteration
+    swarm_history: list = field(default_factory=list)  # particle positions/costs per iteration
     restarts: int = 0          # how many times the swarm was re-initialised
     evaluations: int = 0       # number of cost-function evaluations (FK calls)
     cost: float = 0.0          # final value of the full cost function f
@@ -79,7 +80,7 @@ def solve_ik(target, rng=None, seed_theta=None, params=None, limits=JOINT_LIMITS
     """
     p = dict(PSO, **(params or {}))
     rng = rng if rng is not None else np.random.default_rng()
-    best, history, total_iter, evals = None, [], 0, 0
+    best, history, swarm_history, total_iter, evals = None, [], [], 0, 0
     extra = p.get("extra_cost")
 
     def good(r):   # reached the target, inside the limits and collision-free
@@ -89,6 +90,7 @@ def solve_ik(target, rng=None, seed_theta=None, params=None, limits=JOINT_LIMITS
     for attempt in range(p["max_restarts"] + p.get("min_runs", 1)):
         res = _pso_run(target, rng, seed_theta, p, limits)
         history += res.history
+        swarm_history += res.swarm_history
         total_iter += res.iterations
         evals += res.evaluations
         # prefer a successful run; among those, the lowest total cost f
@@ -97,7 +99,8 @@ def solve_ik(target, rng=None, seed_theta=None, params=None, limits=JOINT_LIMITS
         if good(best) and attempt + 1 >= p.get("min_runs", 1):
             break
     return IKResult(theta=best.theta, error=best.error, iterations=total_iter,
-                    history=history, restarts=attempt, evaluations=evals, cost=best.cost)
+                    history=history, swarm_history=swarm_history, restarts=attempt,
+                    evaluations=evals, cost=best.cost)
 
 
 def _pso_run(target, rng, seed_theta, p, limits, use_seed=True):
@@ -136,6 +139,7 @@ def _pso_run(target, rng, seed_theta, p, limits, use_seed=True):
     g = np.argmin(f)
     gbest, gbest_f, gbest_err = x[g].copy(), f[g], float(err[g])
     history = [gbest_err]
+    swarm_history = [dict(theta=x.copy(), cost=f.copy(), best=float(gbest_f))]
     stall, last_best = 0, gbest_f
 
     # --- main loop --------------------------------------------------------
@@ -166,6 +170,7 @@ def _pso_run(target, rng, seed_theta, p, limits, use_seed=True):
         if pbest_f[g] < gbest_f:
             gbest, gbest_f, gbest_err = pbest[g].copy(), pbest_f[g], float(pbest_err[g])
         history.append(gbest_err)
+        swarm_history.append(dict(theta=x.copy(), cost=f.copy(), best=float(gbest_f)))
 
         # adaptive variant: re-scatter the worst half after 10 stalled iterations
         if variant == "adaptive":
@@ -185,4 +190,5 @@ def _pso_run(target, rng, seed_theta, p, limits, use_seed=True):
             break
 
     return IKResult(theta=gbest, error=gbest_err, iterations=it, history=history,
+                    swarm_history=swarm_history,
                     evaluations=evals, cost=float(gbest_f))

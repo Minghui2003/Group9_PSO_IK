@@ -1,8 +1,6 @@
 flowchart TD
-  S(["Target point (x, y, z)"]) --> I["Initialise swarm: N particles,<br/>random θ = [θ1, θ2, θ3] within limits"]
-  I --> E["Forward kinematics for each particle<br/>→ cost f(θ)"]
-  E --> P["Update personal best (pbest)<br/>and global best (gbest)"]
-  P --> Q{"Error ≤ tolerance<br/>or max iterations?"}
-  Q -- No --> U["Update inertia w (0.9 → 0.4),<br/>velocity and position;<br/>clamp θ to joint limits"]
-  U --> E
-  Q -- Yes --> O(["Output gbest θ1, θ2, θ3<br/>→ send to arm / dashboard"])
+ A[Same waypoints and speed] --> B[PSO]
+ A --> C[Simulated annealing]
+ B --> E[Check position and motor constraints]
+ C --> E
+ E --> F[Compare errors, success rate and timing across seeds]
