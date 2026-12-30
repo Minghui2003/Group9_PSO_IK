@@ -69,38 +69,126 @@ gripper = forward kinematics of (θ₁, θ₂, θ₃)
 budget  = 20 starting poses + 12 rounds × 20 poses = 260 poses per step
 ```
 
-## 2. Method
+## 2. Methodology
 
-```mermaid
-flowchart LR
-    A["Plan the path<br/>for nine slots"] --> B["Next target<br/>every 20 ms"]
-    B --> C["Angles the motors<br/>can reach in time"]
-    C --> P["<b>PSO</b><br/>20 particles share<br/>their best pose"]
-    C --> S["<b>SA</b><br/>20 chains cool<br/>on their own"]
-    P --> F["Move the arm and<br/>record the error"]
-    S --> F
-    F -->|"until the tray is full"| B
-    classDef step fill:#12271f,color:#effaf4,stroke:#75bc99
-    classDef pso fill:#cefa65,color:#101b16,stroke:#cefa65
-    classDef sa fill:#ffc090,color:#101b16,stroke:#ffc090
-    class A,B,C,F step
-    class P pso
-    class S sa
-```
+<p align="center"><img src="docs/img/method_overview.png" width="900" alt="Ten steps in three stages. Plan: arm model, reach check, path. Search every 20 ms: next target, allowed angles, PSO or SA with 260 tries, move. Judge: repeat 30 seeds at three speeds, pass or fail at 1 mm, pick the best."></p>
 
-Each method controls its own arm. Both get the same path, motor limits, starting poses and number of tries.
+### 2.1 What the AI has to solve
 
-| | PSO | SA |
-|---|---|---|
-| **Idea** | A swarm that shares information | Separate searches that slowly settle |
-| **Each round** | Each particle moves towards its own best pose and the swarm's best pose | Each chain tries a nearby pose and sometimes accepts a worse one |
-| **Over 12 rounds** | Inertia falls from 0.9 to 0.4 | Temperature × 0.7 and step size × 0.8 each round |
+The path gives a gripper position. The motors need three joint angles. Finding the angles from the position is called **inverse kinematics**.
 
-Both return the best pose found, which is not guaranteed to be the global optimum.
+| Part of the problem | In this project |
+|---|---|
+| **What the AI chooses** | Three joint angles θ = (θ₁, θ₂, θ₃) |
+| **What it minimises** | The distance in mm between the gripper and the target |
+| **What it must respect** | Joint limits, motor speed and motor acceleration |
+| **When it runs** | Once every 20 ms, for every point on the path |
+
+The gripper position comes from the Denavit-Hartenberg arm model with $d_1 = 100$, $a_2 = 250$ and $a_3 = 200$ mm:
+
+$$r = a_2\cos\theta_2 + a_3\cos(\theta_2+\theta_3)$$
+
+$$x = r\cos\theta_1 \qquad y = r\sin\theta_1 \qquad z = d_1 + a_2\sin\theta_2 + a_3\sin(\theta_2+\theta_3)$$
+
+The score of a pose, also called the objective function, is the straight-line distance to the target. Smaller is better:
+
+$$f(\theta) = \sqrt{(x-x_t)^2 + (y-y_t)^2 + (z-z_t)^2}$$
+
+### 2.2 Which angles the AI may try
+
+A real motor cannot jump to any angle. Before each search, the code works out what every joint can reach in the next 20 ms, and the AI only searches inside that range.
+
+| Limit | Base θ₁ | Shoulder θ₂ | Elbow θ₃ |
+|---|---:|---:|---:|
+| Joint range | −170° to 170° | 0° to 180° | −150° to 150° |
+| Maximum speed | 150 °/s | 150 °/s | 200 °/s |
+| Maximum acceleration | 600 °/s² | 600 °/s² | 800 °/s² |
+| Search range around the predicted angle | ± 0.24° | ± 0.24° | ± 0.32° |
+
+The search range is acceleration × (0.02 s)². It becomes smaller when a joint is close to its speed or angle limit. This keeps the motion within the motor limits and makes the search space small enough for 260 tries.
+
+### 2.3 How PSO and SA search
+
+<p align="center"><img src="docs/img/method_search.png" width="900" alt="One search step by step. PSO: remember, set the speed, move, slow down. SA: remember, try a nearby pose, accept or reject, cool down. Both repeat for 12 rounds."></p>
+
+**PSO** updates every particle with these equations, where $p$ is the particle's own best pose, $g$ is the swarm's best pose, and $r_1$, $r_2$ are new random numbers from 0 to 1:
+
+$$v \leftarrow w\,v + c_1 r_1 (p-\theta) + c_2 r_2 (g-\theta) \qquad \theta \leftarrow \theta + v$$
+
+**SA** accepts a pose that is worse by $\Delta f$ with this probability, where $T$ is the temperature:
+
+$$P = e^{-\Delta f / T}$$
+
+Both methods start from the same 20 poses and use the same **260 tries**: 20 starting poses + 12 rounds × 20. The answer is the best pose found, which is not guaranteed to be the global optimum.
 
 <p align="center"><img src="docs/img/site_convergence.jpg" width="900" alt="Best position error over 12 PSO rounds for 30 runs, with the median falling to 0.024 mm"></p>
 
 This is the first 20 ms of the lift. The median PSO error falls to 0.024 mm after 12 rounds.
+
+### 2.4 How the parameters were chosen
+
+The values were **set by hand first**, before the main runs. They were not tuned to make one method win. We tested them afterwards in section 2.5.
+
+| Parameter | Value | Where it comes from |
+|---|---|---|
+| **PSO** inertia w | 0.9 → 0.4 | First project proposal. The same range is used by Shi and Eberhart (1999). A high value explores and a low value refines. |
+| **PSO** c₁ and c₂ | 1.5 and 1.5 | Low end of the 1.5 to 2.0 range in the first proposal. Equal values give both pulls the same weight. |
+| **SA** start temperature | spread (standard deviation) of the 20 starting errors | Set by hand. It adjusts itself to the size of the errors at each step. |
+| **SA** cooling | × 0.7 each round | Set by hand. After 12 rounds, about 1 % of the start temperature is left. |
+| **SA** first step size | 0.25 of the search range | Set by hand. |
+| **SA** step multiplier | × 0.8 each round | Set by hand. After 12 rounds, about 7 % of the first step is left. |
+| **Both** population and rounds | 20 × 12 | Set by hand. It is the same for both so that each gets 260 tries. |
+| Control step | 20 ms (50 Hz) | Test condition in the proposal. The solver must finish within this time. |
+| Error limit | 1 mm | Simulation tolerance in the proposal. |
+| Speeds and seeds | 100, 200, 400 mm/s and 30 seeds | Test conditions in the proposal. |
+| Arm size and motor limits | see 2.1 and 2.2 | Assumed values, not taken from a real robot. |
+
+### 2.5 Are these the best parameters?
+
+**Test 1: change one setting at a time.** The other settings stay the same, and every option still gets no more than 260 tries. Each bar is 30 trays, using different seeds from the main results.
+
+<p align="center"><img src="docs/img/method_parameters.png" width="900" alt="Average peak error for five values of each PSO and SA setting. The project settings are in the middle range and are not the lowest in any panel."></p>
+
+- **PSO** works better with fewer particles and more rounds, and with a lower inertia. The search range is already small, so refining matters more than exploring.
+- **SA** works better with a lower start temperature and with steps that shrink more slowly.
+- Our settings work, but **they are not the best ones** for either method.
+
+**Test 2: tune both methods fairly.** Each method got the same tuning effort: 40 random settings, tested on 5 trays each. The best one from each was then run on 30 new trays, next to our settings and a plain random search with 260 tries.
+
+| At 400 mm/s, 30 new trays | Average peak error (mm) | Worst error (mm) | Trays within 0.5 mm | Trays within 0.2 mm |
+|---|---:|---:|---:|---:|
+| 👑 **PSO, tuned** | **0.021** | **0.061** | **30 / 30** | **30 / 30** |
+| PSO, our settings | 0.093 | 0.129 | **30 / 30** | **30 / 30** |
+| SA, tuned | 0.216 | 0.252 | **30 / 30** | 7 / 30 |
+| Random search | 0.440 | 0.508 | 29 / 30 | 0 / 30 |
+| SA, our settings | 0.479 | 0.764 | 23 / 30 | 0 / 30 |
+
+- **PSO wins with or without tuning.** Even our untuned PSO beats the tuned SA.
+- **Our SA settings are weak.** They do slightly worse than random search, so the gap in section 3 is partly due to the SA settings. The tuned comparison is the fairer one.
+- The main results in section 3 use our original settings, not the tuned ones.
+
+| Tuned settings | Population × rounds | Other settings |
+|---|---|---|
+| PSO | 10 × 25 | w 0.575 → 0.494, c₁ = 1.55, c₂ = 1.54 |
+| SA | 10 × 25 | first step 0.30, step × 0.948, start temperature 0.061 × spread, cooling × 0.632 |
+
+### 2.6 How the best method is decided
+
+The rules are applied in this order:
+
+1. **Pass or fail.** All nine slots and the whole path must stay within 1 mm in all 30 runs.
+2. **Fastest speed.** The method that passes at the higher speed is better.
+3. **Worst error.** If both pass at the same speed, the smaller worst error wins, because it leaves more margin before a part is misplaced.
+4. **Solver time.** The solver must finish within 20 ms. After that, faster is a bonus.
+
+| Rule | PSO | SA | Better |
+|---|---:|---:|---|
+| 1. Trays passed | 90 / 90 | 90 / 90 | Tie |
+| 2. Fastest speed passed | 400 mm/s | 400 mm/s | Tie |
+| 3. Worst error at 400 mm/s | **0.110 mm** | 0.715 mm | **PSO** |
+| 4. Mean solve time at 400 mm/s | 0.682 ms | **0.417 ms** | SA, but both are far below 20 ms |
+
+**PSO is chosen** because of rule 3.
 
 ## 3. Results
 
@@ -128,7 +216,7 @@ The same 400 mm/s runs, checked again with a smaller limit:
 
 **Comments**
 - **PSO** kept a much larger safety margin at every speed, so it is our choice when the tray needs tighter tracking.
-- **SA** also meets the 1 mm limit, and it solved faster at 400 mm/s.
+- **SA** also meets the 1 mm limit, and it solved faster at 400 mm/s. Better SA settings reduce its error, but PSO still wins (section 2.5).
 - **Speed:** 400 mm/s was the fastest speed tested, and both methods passed it. Short moves finish before reaching full speed.
 
 ## 4. Limits of this study
@@ -147,6 +235,7 @@ python -m pytest            # check the model and solvers
 python main.py --quick      # quick preview, seed 0 only
 python main.py              # full comparison, 30 seeds, 180 trays
 python export_tray.py       # check the replays and update the website data
+python parameter_study.py   # optional: test other PSO and SA settings
 ```
 
 Solver times depend on the computer. Errors are fixed by the seeds. The full run saves `results/pair_tray_full.json`. If that file is missing, the exporter uses the recorded [`results/tray_full.json`](results/tray_full.json), which also holds extra ACOR (continuous ant colony) runs that are not part of this comparison.
@@ -156,12 +245,14 @@ Solver times depend on the computer. Errors are fixed by the seeds. The full run
 ```
 main.py                  tray path, PSO and SA comparison, saves the results
 export_tray.py           checks the recorded runs and builds the website data
+parameter_study.py       tests other PSO and SA settings (section 2.5)
 pso_ik/                  arm model, joint limits, inverse kinematics and solvers
 pso_ik/tray_solvers.py   the PSO and SA used in this comparison
 tests/                   checks for the arm model, paths and solvers
 results/                 recorded runs
 dashboard/               the live 3D website (three.js)
 docs/img/                pictures and clips used in this README
+docs/figures/            source of the method diagrams
 docs/proposal/           project proposal
 ```
 
@@ -169,5 +260,6 @@ docs/proposal/           project proposal
 
 - Kennedy, J., & Eberhart, R. (1995). Particle swarm optimization. *Proceedings of ICNN'95*, 4, 1942–1948.
 - Kirkpatrick, S., Gelatt, C. D., & Vecchi, M. P. (1983). Optimization by simulated annealing. *Science*, 220(4598), 671–680.
+- Shi, Y., & Eberhart, R. C. (1999). Empirical study of particle swarm optimization. *Proceedings of the 1999 Congress on Evolutionary Computation*, 3, 1945–1950.
 - KKMM4843 AI in Manufacturing course materials, UKM.
 - three.js (MIT licence) and the Barlow font (SIL Open Font License) for the 3D website.

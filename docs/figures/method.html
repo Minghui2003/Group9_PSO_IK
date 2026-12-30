@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Method figures for the README</title>
+<!-- Each section is saved as one picture in docs/img. -->
+<style>
+@font-face{font-family:Barlow;src:url(../../dashboard/vendor/Barlow-Regular.ttf);font-weight:400}
+@font-face{font-family:Barlow;src:url(../../dashboard/vendor/Barlow-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Barlow;src:url(../../dashboard/vendor/Barlow-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0}
+body{background:#000;font:400 22px/1.32 Barlow,sans-serif;color:#d3e2d9;width:1400px}
+section{width:1400px;padding:46px 48px 48px;background:#0d1a15}
+h1{font-size:44px;line-height:1.1;font-weight:700;color:#f2f8f3;letter-spacing:-.5px}
+.lead{font-size:24px;color:#a9bdb1;margin:8px 0 32px}
+b{color:#f2f8f3;font-weight:600}
+.pso{--c:#cefa65}.sa{--c:#ffbe91}
+
+/* 1. overview */
+.phase{display:grid;grid-template-columns:172px 1fr;border-top:1px solid #2c4438;padding:26px 0 30px}
+.phase>h2{font-size:27px;line-height:1.15;color:#f2f8f3}
+.phase>h2 small{display:block;font-size:20px;font-weight:400;color:#a9bdb1;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:44px}
+.step{position:relative;background:#162a21;border-radius:10px;padding:18px 20px 20px}
+.step h3{font-size:25px;line-height:1.2;color:#f2f8f3;margin-bottom:6px}
+.step+.step::before,.fork::before,.fork+.step::before{content:"";position:absolute;left:-38px;top:50%;width:20px;height:3px;margin-top:-1px;background:#7fa08f}
+.step+.step::after,.fork::after,.fork+.step::after{content:"";position:absolute;left:-19px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:12px solid #7fa08f;border-right:0}
+.loop{padding-bottom:62px}
+.loop .row{position:relative;grid-template-columns:1fr 1fr 1.3fr 1fr}
+.fork{position:relative;display:grid;gap:12px}
+.fork div{border-radius:10px;background:var(--c);color:#12211a;padding:13px 18px}
+.fork h3{font-size:25px;line-height:1.2}
+.back{position:absolute;left:11%;right:11%;top:100%;height:34px;border:3px solid #7fa08f;border-top:0;border-radius:0 0 12px 12px}
+.back::before{content:"";position:absolute;left:-10px;top:0;border:9px solid transparent;border-bottom:13px solid #7fa08f;border-top:0}
+.back span{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);background:#0d1a15;padding:0 16px;white-space:nowrap}
+.win{background:#cefa65;color:#12211a}
+.step.win h3{color:#12211a}
+
+/* 2. search steps */
+.start,.end{background:#162a21;border-radius:10px;padding:18px 24px;text-align:center}
+.start{margin-bottom:20px}
+.end{margin-top:20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.col{border:2px solid var(--c);border-radius:12px;overflow:hidden}
+.col>header{background:var(--c);color:#12211a;padding:14px 24px}
+.col>header h2{font-size:30px;line-height:1.15}
+.col ol{list-style:none;padding:6px 24px 10px}
+.col li{display:grid;grid-template-columns:44px 1fr;padding:16px 0;min-height:142px}
+.col li+li{border-top:1px solid #2c4438}
+.col li>i{font-style:normal;font-weight:700;font-size:27px;line-height:1.1;color:var(--c)}
+.eq{display:block;margin-top:6px;color:var(--c);font-weight:600;font-size:22px}
+.again{background:#162a21;padding:14px 24px;text-align:center;color:#f2f8f3;font-weight:600}
+sub{font-size:.7em}
+
+/* 3. parameter study */
+.name{font-size:30px;color:var(--c);border-top:1px solid #2c4438;padding-top:22px;margin-bottom:14px}
+.panels{display:grid;gap:30px;margin-bottom:34px}
+.panels.pso{grid-template-columns:repeat(4,1fr)}
+.panels.sa{grid-template-columns:repeat(5,1fr);gap:24px}
+.panels h3{font-size:23px;color:#f2f8f3;margin-bottom:10px;white-space:nowrap}
+.panels p{display:grid;grid-template-columns:96px 1fr 56px;gap:8px;align-items:center;height:36px;font-size:20px;white-space:nowrap}
+.panels.sa p{grid-template-columns:62px 1fr 54px}
+.panels i{display:block;height:18px}
+.panels i b{display:block;height:100%;background:var(--c);opacity:.38;border-radius:0 4px 4px 0}
+.panels i b[data-cut]{border-radius:0;clip-path:polygon(0 0,100% 0,90% 35%,100% 65%,90% 100%,0 100%)}
+.panels em{font-style:normal;text-align:right}
+.panels .ours{color:#f2f8f3;font-weight:600}
+.panels .ours b{opacity:1}
+.note{color:#a9bdb1;font-size:20px}
+</style></head><body>
+
+<section id="overview">
+  <h1>How the arm loads one tray</h1>
+  <p class="lead">Both methods get the same path, the same motor limits and the same number of tries.</p>
+  <div class="phase"><h2>Plan<small>once</small></h2><div class="row">
+    <div class="step"><h3>1. Arm model</h3>Forward kinematics turns three joint angles into the gripper position.</div>
+    <div class="step"><h3>2. Reach check</h3>Exact inverse kinematics confirms the arm can reach every point.</div>
+    <div class="step"><h3>3. Path</h3>Lift, transfer, lower, release and return for nine slots, cut into 20&nbsp;ms steps.</div>
+  </div></div>
+  <div class="phase loop"><h2>Search<small>every 20&nbsp;ms</small></h2><div class="row">
+    <div class="step"><h3>4. Next target</h3>The point the gripper should reach now.</div>
+    <div class="step"><h3>5. Allowed angles</h3>Only what the motors can reach in 20&nbsp;ms.</div>
+    <div class="fork">
+      <div class="pso"><h3>6. PSO</h3>20 particles share the best pose. 260 tries.</div>
+      <div class="sa"><h3>6. SA</h3>20 separate chains cool down. 260 tries.</div>
+    </div>
+    <div class="step"><h3>7. Move</h3>Use the pose with the smallest error and record it.</div>
+    <div class="back"><span>Repeat until all nine slots are filled</span></div>
+  </div></div>
+  <div class="phase" style="padding-bottom:0"><h2>Judge<small>180 trays</small></h2><div class="row">
+    <div class="step"><h3>8. Repeat</h3>30 random seeds at 100, 200 and 400 mm/s for each method.</div>
+    <div class="step"><h3>9. Pass or fail</h3>All nine slots and the whole path must stay within 1 mm.</div>
+    <div class="step win"><h3>10. Pick the best</h3>The fastest passing speed comes first. If that ties, the smaller worst error wins.</div>
+  </div></div>
+</section>
+
+<section id="search">
+  <h1>Inside one 20&nbsp;ms search</h1>
+  <p class="lead">One pose is three joint angles. Its score is the distance from the gripper to the target in mm.</p>
+  <div class="start"><b>Same start for both:</b> 20 poses inside the allowed angles. One continues the last motion, 19 are random.</div>
+  <div class="cols">
+    <div class="col pso"><header><h2>PSO</h2>Particles learn from each other</header><ol>
+      <li><i>1</i><div><b>Remember.</b> Each particle keeps its own best pose. The swarm keeps the best pose of all.</div></li>
+      <li><i>2</i><div><b>Set the speed.</b> Old speed, plus a pull to its own best, plus a pull to the swarm best.<span class="eq">v = w·v + 1.5·r<sub>1</sub>·(own − θ) + 1.5·r<sub>2</sub>·(swarm − θ)</span></div></li>
+      <li><i>3</i><div><b>Move.</b> Take the step and stay inside the allowed angles.<span class="eq">θ = θ + v</span></div></li>
+      <li><i>4</i><div><b>Slow down.</b> Search widely first, then closely.<span class="eq">w falls from 0.9 to 0.4</span></div></li>
+    </ol><div class="again">Repeat for 12 rounds</div></div>
+    <div class="col sa"><header><h2>SA</h2>Chains search alone</header><ol>
+      <li><i>1</i><div><b>Remember.</b> Each chain keeps its current pose. The best pose seen by any chain is saved.</div></li>
+      <li><i>2</i><div><b>Try a nearby pose.</b> Add a random step to each angle, inside the allowed angles.<span class="eq">new θ = θ + step × random</span></div></li>
+      <li><i>3</i><div><b>Accept or reject.</b> A better pose is always accepted. A worse one only by chance.<span class="eq">chance = exp(−increase in error / T)</span></div></li>
+      <li><i>4</i><div><b>Cool down.</b> Take smaller steps and accept fewer worse poses.<span class="eq">T × 0.7 and step × 0.8</span></div></li>
+    </ol><div class="again">Repeat for 12 rounds</div></div>
+  </div>
+  <div class="end"><b>Answer:</b> the pose with the smallest error out of 260 is sent to the arm.</div>
+</section>
+
+<section id="parameters">
+  <h1>What happens when one setting changes?</h1>
+  <p class="lead">Average peak error in mm over 30 trays at 400 mm/s. Shorter is better. The bright bar is the setting we use.</p>
+  <h2 class="name pso">PSO</h2>
+  <div class="panels pso">
+    <div><h3>Particles × rounds</h3><p><span>10 × 25</span><i><b style="width:13.8%"></b></i><em>0.055</em></p><p><span>13 × 19</span><i><b style="width:19.8%"></b></i><em>0.079</em></p><p class="ours"><span>20 × 12</span><i><b style="width:23.0%"></b></i><em>0.092</em></p><p><span>26 × 9</span><i><b style="width:29.8%"></b></i><em>0.119</em></p><p><span>52 × 4</span><i><b style="width:45.8%"></b></i><em>0.183</em></p></div>
+    <div><h3>Inertia w</h3><p><span>0.9 fixed</span><i><b style="width:58.1%"></b></i><em>0.232</em></p><p class="ours"><span>0.9 → 0.4</span><i><b style="width:23.0%"></b></i><em>0.092</em></p><p><span>0.7 fixed</span><i><b style="width:27.5%"></b></i><em>0.110</em></p><p><span>0.7 → 0.2</span><i><b style="width:10.8%"></b></i><em>0.043</em></p><p><span>0.4 fixed</span><i><b style="width:7.6%"></b></i><em>0.030</em></p></div>
+    <div><h3>Pull c₁ = c₂</h3><p><span>0.5</span><i><b style="width:24.0%"></b></i><em>0.096</em></p><p><span>1.0</span><i><b style="width:15.7%"></b></i><em>0.063</em></p><p class="ours"><span>1.5</span><i><b style="width:23.0%"></b></i><em>0.092</em></p><p><span>2.0</span><i><b style="width:48.0%"></b></i><em>0.192</em></p><p><span>2.5</span><i><b style="width:96.0%"></b></i><em>0.384</em></p></div>
+    <div><h3>Own / swarm pull</h3><p><span>2.5 / 0.5</span><i><b style="width:23.4%"></b></i><em>0.094</em></p><p><span>2.0 / 1.0</span><i><b style="width:19.9%"></b></i><em>0.080</em></p><p class="ours"><span>1.5 / 1.5</span><i><b style="width:23.0%"></b></i><em>0.092</em></p><p><span>1.0 / 2.0</span><i><b style="width:32.7%"></b></i><em>0.131</em></p><p><span>0.5 / 2.5</span><i><b style="width:88.9%"></b></i><em>0.356</em></p></div>
+  </div>
+  <h2 class="name sa">SA</h2>
+  <div class="panels sa">
+    <div><h3>Chains × rounds</h3><p><span>10 × 25</span><i><b style="width:57.6%"></b></i><em>0.691</em></p><p><span>13 × 19</span><i><b style="width:46.5%"></b></i><em>0.558</em></p><p class="ours"><span>20 × 12</span><i><b style="width:39.9%"></b></i><em>0.479</em></p><p><span>26 × 9</span><i><b style="width:36.9%"></b></i><em>0.443</em></p><p><span>52 × 4</span><i><b style="width:39.6%"></b></i><em>0.475</em></p></div>
+    <div><h3>First step size</h3><p><span>0.05</span><i><b style="width:100.0%" data-cut></b></i><em>2.144</em></p><p><span>0.1</span><i><b style="width:93.3%"></b></i><em>1.119</em></p><p class="ours"><span>0.25</span><i><b style="width:39.9%"></b></i><em>0.479</em></p><p><span>0.5</span><i><b style="width:30.8%"></b></i><em>0.369</em></p><p><span>1.0</span><i><b style="width:33.0%"></b></i><em>0.396</em></p></div>
+    <div><h3>Step multiplier</h3><p><span>0.6</span><i><b style="width:83.1%"></b></i><em>0.997</em></p><p><span>0.7</span><i><b style="width:62.7%"></b></i><em>0.752</em></p><p class="ours"><span>0.8</span><i><b style="width:39.9%"></b></i><em>0.479</em></p><p><span>0.9</span><i><b style="width:28.8%"></b></i><em>0.346</em></p><p><span>1.0</span><i><b style="width:33.4%"></b></i><em>0.401</em></p></div>
+    <div><h3>Start temperature</h3><p><span>0.01</span><i><b style="width:28.0%"></b></i><em>0.336</em></p><p><span>0.1</span><i><b style="width:28.8%"></b></i><em>0.345</em></p><p><span>0.3</span><i><b style="width:29.6%"></b></i><em>0.355</em></p><p class="ours"><span>1.0</span><i><b style="width:39.9%"></b></i><em>0.479</em></p><p><span>3.0</span><i><b style="width:53.9%"></b></i><em>0.647</em></p></div>
+    <div><h3>Cooling multiplier</h3><p><span>0.3</span><i><b style="width:31.6%"></b></i><em>0.379</em></p><p><span>0.5</span><i><b style="width:35.1%"></b></i><em>0.421</em></p><p class="ours"><span>0.7</span><i><b style="width:39.9%"></b></i><em>0.479</em></p><p><span>0.8</span><i><b style="width:43.5%"></b></i><em>0.522</em></p><p><span>0.9</span><i><b style="width:48.6%"></b></i><em>0.583</em></p></div>
+  </div>
+  <p class="note">PSO and SA bars use different scales. The 2.144 mm bar is cut short.</p>
+</section>
+</body></html>
