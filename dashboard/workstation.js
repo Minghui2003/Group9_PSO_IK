@@ -2,7 +2,7 @@
 function workstation(canvas, arm, mode="main") {
   const {d1,a2,a3}=arm;
   const T=window.THREE;
-  const main=mode==="main", hero=mode==="hero";
+  const main=mode==="main", opening=mode==="opening", hero=mode==="hero" || opening;
   let scrollZoom=1, look=null, filled=[], activeSlot=-1;
   const v = p=>new T.Vector3(...p);
   const css = key=>getComputedStyle(document.documentElement).getPropertyValue(key).trim();
@@ -355,7 +355,8 @@ function workstation(canvas, arm, mode="main") {
     return {scale, x:(left+right-usable*scale)/2, y:(top+bottom-(h+head-foot)*scale)/2};
   }
   function draw() {
-    if(!anim) return;
+    // The scroll opening frames this model with its own camera.
+    if(!anim || opening) return;
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w || !h) return;
     if(!layout) layout=fit(w,h);
@@ -382,6 +383,10 @@ function workstation(canvas, arm, mode="main") {
     camera.position.multiplyScalar(1350);
     camera.lookAt(0,0,0);
     backWall.visible=main && w>620 && Math.sin(yaw)<-.12;
+    pose();
+    renderer.render(scene,camera);
+  }
+  function pose() {
     const [t1,t2,t3]=anim.thetas[frame];
     const p=positions[frame];
     body.rotation.z=t1;
@@ -404,7 +409,6 @@ function workstation(canvas, arm, mode="main") {
       travelled.material.color.set(anim.method==="PSO"?0xcefa65:0xffbd8e);
       marker.material.color.copy(travelled.material.color);
     }
-    renderer.render(scene,camera);
   }
   function projected(w,h,left,top,scale) {
     const ctx=canvas.getContext("2d");
@@ -460,7 +464,7 @@ function workstation(canvas, arm, mode="main") {
     rotate(({ArrowLeft:-15,ArrowRight:15})[e.key]||0,({ArrowUp:15,ArrowDown:-15})[e.key]||0);
   };
   const observer=new ResizeObserver(resize);
-  observer.observe(canvas);
+  if(!opening)observer.observe(canvas);
   theme();
   function preset(number) {
     const angles=[[-.80,.38,1],[-1.2,.32,1.28],[-Math.PI/2,1.5,1],[.5,.2,1]];
@@ -468,7 +472,17 @@ function workstation(canvas, arm, mode="main") {
     layout=null;
     draw();
   }
-  return {load,reset,resize,theme,preset,
+  const stage=opening && renderer && {renderer,scene,body,joints,carried,marker,
+    load(run){load(run,true)},
+    pose(index){frame=index;pose()},
+    tip:index=>positions[index][3],
+    // Straight reference pose with a part-filled tray, used when copying the arm.
+    rest(){
+      body.rotation.z=joints.upper.rotation.y=joints.lower.rotation.y=0;
+      joints.lower.position.set(0,0,0);joints.elbow.position.set(0,0,0);
+      filled.forEach((item,i)=>{item.visible=i<5});
+    }};
+  return {stage,load,reset,resize,theme,preset,
     focus(point,magnification,angle,elevation) {
       look=point;
       scrollZoom=magnification;

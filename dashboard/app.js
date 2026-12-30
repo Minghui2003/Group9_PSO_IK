@@ -127,6 +127,7 @@
     setPlay(running);
     if(!running)stopTour();
   });
+  const opening=createOpening(D,animation);
   const factory=factoryView($("factory"));
   const menu=$("menu"), links=[...menu.querySelectorAll("a")];
   const chapters=[...document.querySelectorAll("main>section")];
@@ -140,11 +141,11 @@
       if(a.hash==="#"+active)a.setAttribute("aria-current","location");
       else a.removeAttribute("aria-current");
     });
-    const t=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const before=opening.offset();
+    const t=Math.max(0,scrollY-before)/Math.max(1,document.documentElement.scrollHeight-innerHeight-before);
     document.documentElement.style.setProperty("--read",100*t+"%");
-    const opening=Math.min(1,Math.max(0,scrollY/$("intro").offsetHeight));
-    $("intro").style.setProperty("--scroll",reduce.matches?0:opening);
-    factory.draw(reduce.matches?0:t*10);
+    $("intro").style.setProperty("--scroll",reduce.matches?0:animation.introScroll());
+    if(!animation.covered)factory.draw(reduce.matches?0:t*10);
   }
   function queue(){
     if(!queued)requestAnimationFrame(scrollScene);
@@ -166,6 +167,18 @@
     tourTimer=null;
     $("playAll").textContent="Play all";
   }
+  function glide(top,duration){
+    const from=scrollY, distance=top-from, started=performance.now();
+    const scrollFrame=now=>{
+      const t=Math.min(1,(now-started)/duration);
+      window.scrollTo({top:from+distance*t*t*(3-2*t),behavior:"instant"});
+      if(t<1) tourFrame=requestAnimationFrame(scrollFrame);
+    };
+    cancelAnimationFrame(tourFrame);
+    tourFrame=requestAnimationFrame(scrollFrame);
+  }
+  const FLIGHT=11000;
+  $("fly").onclick=e=>{e.preventDefault();glide(opening.offset(),FLIGHT*(1-scrollY/Math.max(1,opening.offset())));};
   $("playAll").onclick=()=>{
     if(tourTimer!==null) return stopTour();
     const sections=["intro","workstation","objectives",.07,.50,.98,"swarm","pso","compare","paths","values","why","decision","optima","scope"];
@@ -176,28 +189,25 @@
       if(step===sections.length) return stopTour();
       const section=sections[step++];
       const behavior=reduce.matches?"instant":"smooth";
-      if(typeof section==="number" && !reduce.matches){
-        const from=scrollY, distance=story.chapterY(section)-from;
-        const started=performance.now();
-        const scrollFrame=now=>{
-          const t=Math.min(1,(now-started)/2800);
-          window.scrollTo({top:from+distance*t*t*(3-2*t),behavior:"instant"});
-          if(t<1) tourFrame=requestAnimationFrame(scrollFrame);
-        };
-        tourFrame=requestAnimationFrame(scrollFrame);
-      } else if(typeof section==="number") window.scrollTo({top:story.chapterY(section),behavior});
+      const flying=section==="intro" && opening.offset()>0;
+      if(flying){
+        window.scrollTo({top:0,behavior:"instant"});
+        glide(opening.offset(),FLIGHT);
+      } else if(typeof section==="number" && !reduce.matches) glide(story.chapterY(section),2800);
+      else if(typeof section==="number") window.scrollTo({top:story.chapterY(section),behavior});
       else $(section).scrollIntoView({behavior,block:section==="values"?"center":"start"});
       if(section==="compare" && !reduce.matches) {
         story.restart();
       }
-      tourTimer=setTimeout(advance,section==="swarm"?13500:typeof section==="number"?5900:8000);
+      tourTimer=setTimeout(advance,flying?FLIGHT+6500:section==="swarm"?13500:typeof section==="number"?5900:8000);
     }
     advance();
   };
-  window.addEventListener("wheel",stopTour,{passive:true});
+  window.addEventListener("wheel",()=>{cancelAnimationFrame(tourFrame);stopTour()},{passive:true});
+  window.addEventListener("touchstart",()=>cancelAnimationFrame(tourFrame),{passive:true});
   document.addEventListener("pointerdown",e=>{if(!e.target.closest("#playAll"))stopTour();});
   document.addEventListener("keydown",e=>{
-    if(["Escape","PageDown","PageUp","Home","End","ArrowDown","ArrowUp"].includes(e.key)) stopTour();
+    if(["Escape","PageDown","PageUp","Home","End","ArrowDown","ArrowUp"].includes(e.key)){cancelAnimationFrame(tourFrame);stopTour();}
     if(e.key==="Escape")menuOpen(false);
     if(e.target.closest("input,button,select,a"))return;
     if(e.code==="Space" && !$("workstation").matches(":focus-within") && !visible){
