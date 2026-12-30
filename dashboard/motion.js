@@ -44,19 +44,30 @@ function createMotion(data){
     place("globalDot",crest+(global-crest)*ease);
   }
   let heroVisible=true, landscapeVisible=false, elapsed=0, previous=0;
+  // Shared with the scroll opening, so both renderers show the same instant.
+  function pose(){
+    return {elapsed,frame:Math.floor(elapsed/run.dt)%(run.thetas.length-1),
+      yaw:-1.1+.20*Math.sin(elapsed*.41),pitch:.34+.05*Math.sin(elapsed*.29)};
+  }
   function draw(now){
     if(previous && running && !document.hidden)elapsed+=Math.max(0,now-previous)/1000;
     previous=now;
-    if(heroVisible){
-      const scroll=reduced.matches?0:Math.min(1,scrollY/$("intro").offsetHeight);
-      opening.focus(null,1,-1.1+.20*Math.sin(elapsed*.41)+scroll*.48,.34+.05*Math.sin(elapsed*.29)+scroll*.18);
-      const frame=Math.floor(elapsed/run.dt) % (run.thetas.length-1);
+    if(heroVisible && !api.covered){
+      const scroll=reduced.matches?0:introScroll();
+      const {yaw,pitch,frame}=pose();
+      opening.focus(null,1,yaw+scroll*.48,pitch+scroll*.18);
       opening.render(frame);
     }
     if(landscapeVisible)landscape(elapsed);
     if(running && (heroVisible||landscapeVisible))frameId=requestAnimationFrame(draw);
   }
   let frameId;
+  // How far the page has moved past the pinned opening, from 0 to 1.
+  function introScroll(){
+    const extra=$("approach").offsetHeight-$("intro").offsetHeight;
+    return Math.min(1,Math.max(0,(scrollY-extra)/$("intro").offsetHeight));
+  }
+  const api={get running(){return running}, set, onToggle(fn){listeners.push(fn)}, pose, introScroll, covered:false};
   function refresh(){
     cancelAnimationFrame(frameId);previous=0;draw(performance.now());
   }
@@ -72,7 +83,7 @@ function createMotion(data){
   document.addEventListener("visibilitychange",refresh);
   listeners.push(refresh);
   refresh();
-  return {get running(){return running}, set, onToggle(fn){listeners.push(fn)}};
+  return api;
 }
 
 // Two views of the same first target. PSO shares information. The highlighted SA chain never does.
