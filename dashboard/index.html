@@ -28,6 +28,15 @@
     </div>
   </header>
   <main>
+    <div id="approach">
+    <div id="opening">
+      <canvas id="floor" aria-label="Electronics factory with one hundred robot arms at work. Scrolling moves in to one of them."></canvas>
+      <div class="caption" data-from="-1" data-to=".3">
+        <p class="headline">One hundred arms.<br>One factory floor.</p>
+        <a id="fly" href="#intro">Scroll to find ours <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="caption line" data-from=".32" data-to=".59">Every one has to put its part in exactly the right place.</p>
+    </div>
     <section id="intro" aria-label="Robotic tray loading">
       <div class="wrap intro-layout">
         <div class="intro-copy">
@@ -51,6 +60,7 @@
         <a href="#workstation" class="down">Explore the workstation <span aria-hidden="true">↓</span></a>
       </div>
     </section>
+    </div>
     <section class="work" id="workstation" aria-label="Robot workstation">
       <div class="stage">
         <canvas id="armCanvas" aria-label="Three-dimensional robot arm. Drag to rotate or use the arrow keys." tabindex="0"></canvas>
@@ -308,6 +318,7 @@
   <script src="factory.js"></script>
   <script src="swarm.js"></script>
   <script src="motion.js"></script>
+  <script src="opening.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
