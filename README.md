@@ -113,7 +113,7 @@ The search range is acceleration × (0.02 s)². It becomes smaller when a joint 
 
 **PSO** updates every particle with these equations, where $p$ is the particle's own best pose, $g$ is the swarm's best pose, and $r_1$, $r_2$ are new random numbers from 0 to 1:
 
-$$v \leftarrow w\,v + c_1 r_1 (p-\theta) + c_2 r_2 (g-\theta) \qquad \theta \leftarrow \theta + v$$
+$$v \leftarrow w v + c_1 r_1 (p-\theta) + c_2 r_2 (g-\theta) \qquad \theta \leftarrow \theta + v$$
 
 **SA** accepts a pose that is worse by $\Delta f$ with this probability, where $T$ is the temperature:
 
@@ -127,17 +127,17 @@ This is the first 20 ms of the lift. The median PSO error falls to 0.024 mm afte
 
 ### 2.4 How the parameters were chosen
 
-The values were **set by hand first**, before the main runs. They were not tuned to make one method win. We tested them afterwards in section 2.5.
+The values are **starting choices** from the proposal or by the group, with no recorded tuning before the main runs. We tested them afterwards in section 2.5.
 
 | Parameter | Value | Where it comes from |
 |---|---|---|
 | **PSO** inertia w | 0.9 → 0.4 | First project proposal. The same range is used by Shi and Eberhart (1999). A high value explores and a low value refines. |
 | **PSO** c₁ and c₂ | 1.5 and 1.5 | Low end of the 1.5 to 2.0 range in the first proposal. Equal values give both pulls the same weight. |
-| **SA** start temperature | spread (standard deviation) of the 20 starting errors | Set by hand. It adjusts itself to the size of the errors at each step. |
-| **SA** cooling | × 0.7 each round | Set by hand. After 12 rounds, about 1 % of the start temperature is left. |
-| **SA** first step size | 0.25 of the search range | Set by hand. |
-| **SA** step multiplier | × 0.8 each round | Set by hand. After 12 rounds, about 7 % of the first step is left. |
-| **Both** population and rounds | 20 × 12 | Set by hand. It is the same for both so that each gets 260 tries. |
+| **SA** start temperature | spread (standard deviation) of the 20 starting errors | Group choice. It adjusts itself to the size of the errors at each step. |
+| **SA** cooling | × 0.7 each round | Group choice. After 12 rounds, about 1 % of the start temperature is left. |
+| **SA** first step size | 0.25 of the search range | Group choice. |
+| **SA** step multiplier | × 0.8 each round | Group choice. After 12 rounds, about 7 % of the first step is left. |
+| **Both** population and rounds | 20 × 12 | Group choice. It is the same for both so that each gets 260 tries. |
 | Control step | 20 ms (50 Hz) | Test condition in the proposal. The solver must finish within this time. |
 | Error limit | 1 mm | Simulation tolerance in the proposal. |
 | Speeds and seeds | 100, 200, 400 mm/s and 30 seeds | Test conditions in the proposal. |
