@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "objective_i": {
+    "n_targets": 300,
+    "mean_error_mm": 0.04556991747979084,
+    "median_error_mm": 0.00840700295720414,
+    "max_error_mm": 6.933146792729285,
+    "success_rate_pct": 99.66666666666667,
+    "mean_iterations": 92.42666666666666,
+    "mean_restarts": 0.043333333333333335,
+    "mean_time_ms": 4.5562089066667495,
+    "meets_target": true
+  },
+  "objective_ii": [
+    {
+      "name": "Straight line",
+      "n_waypoints": 50,
+      "rms_error_mm": 0.007799079136210018,
+      "max_error_mm": 0.009909313608249723,
+      "max_joint_step_deg": 1.678774859267288,
+      "meets_target": true
+    },
+    {
+      "name": "Circle",
+      "n_waypoints": 60,
+      "rms_error_mm": 0.007676730201063928,
+      "max_error_mm": 0.009916592644006982,
+      "max_joint_step_deg": 2.928982976239292,
+      "meets_target": true
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSO Arm Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PSO Inverse Kinematics for a 3-DOF Pick-and-Place Arm</h1>
+      <p class="sub">KKMM4843 AI in Manufacturing · Group 9</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards" id="cards"></section>
+
+    <section class="panel arm-panel">
+      <div class="panel-head">
+        <h2>Arm animation</h2>
+        <div class="controls">
+          <select id="pathSelect"></select>
+          <button id="playBtn">Pause</button>
+        </div>
+      </div>
+      <canvas id="armCanvas"></canvas>
+      <div class="arm-footer">
+        <input type="range" id="wpSlider" min="0" value="0">
+        <div id="jointReadout" class="readout"></div>
+      </div>
+      <p class="hint">Drag the view to rotate. Dashed line: desired path. Red dots: points the arm actually reached.</p>
+    </section>
+
+    <section class="panel arm-panel" id="cellPanel">
+      <div class="panel-head">
+        <h2>Factory cell: conveyor to tray, around the pillar</h2>
+        <div class="controls">
+          <select id="cellSpeed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+          <button id="cellPlay">Pause</button>
+        </div>
+      </div>
+      <div class="cards cell-cards" id="cellCards"></div>
+      <canvas id="cellCanvas"></canvas>
+      <div class="arm-footer">
+        <input type="range" id="cellSlider" min="0" value="0">
+        <div id="cellReadout" class="readout"></div>
+      </div>
+      <p class="hint">Grey: conveyor. Orange: 3 × 4 tray. Red: pillar (guard post) the arm must avoid. Blue trail: gripper path planned by PSO. Drag to rotate.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Pillar clearance: direct move vs PSO path</h2>
+      <canvas id="clearCanvas" class="chart"></canvas>
+      <p class="hint">Smallest gap between arm and obstacles during each part's transfer. Below 0 the arm hits the pillar. Dashed line: 10 mm safety margin.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Cycle time per part</h2>
+      <canvas id="cycleCanvas" class="chart"></canvas>
+      <p class="hint">Descend, grip, lift, transfer, place, release, retreat and return, using joint speed 150°/s and 500°/s² acceleration.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Error convergence</h2>
+      <canvas id="convCanvas" class="chart"></canvas>
+      <p class="hint">Best position error per PSO iteration for 8 random targets (log scale). A jump back up means the swarm was restarted.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Path error per waypoint</h2>
+      <canvas id="pathErrCanvas" class="chart"></canvas>
+      <p class="hint">Position error at each waypoint of the selected path, against the 1 mm target.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Final error over random targets</h2>
+      <canvas id="histCanvas" class="chart"></canvas>
+      <p class="hint">Distribution of final errors (log scale). Bars right of the dashed line miss the 1 mm target.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Setup</h2>
+      <table id="setupTable"></table>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="cell.js"></script>
+</body>
+</html>

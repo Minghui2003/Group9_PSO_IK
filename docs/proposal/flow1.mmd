@@ -1,0 +1,9 @@
+flowchart TD
+  A["1. Literature review<br/>PSO-based IK systems"] --> B["2. Arm model<br/>3-DOF RRR, DH parameters,<br/>link lengths, joint limits"]
+  B --> C["3. Forward kinematics<br/>θ1, θ2, θ3 → x, y, z"]
+  C --> D["4. Cost function<br/>position error + limit penalty"]
+  D --> E["5. PSO IK solver<br/>(Python)"]
+  E --> F["6. Point-to-point tests<br/>random targets: error, success rate"]
+  F --> G["7. Path tracking tests<br/>straight-line & circular paths"]
+  G --> H["8. Interactive web dashboard"]
+  H --> I["9. Report & presentation"]

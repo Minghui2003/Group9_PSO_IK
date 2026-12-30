@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PSO Arm Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PSO Inverse Kinematics for a 3-DOF Pick-and-Place Arm</h1>
+      <p class="sub">KKMM4843 AI in Manufacturing · Group 9</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards" id="cards"></section>
+
+    <section class="panel wide">
+      <div class="panel-head">
+        <h2>Real-time path tracking with motor limits</h2>
+        <div class="controls">
+          <select id="pathSelect" aria-label="Path"></select>
+          <select id="speedSelect" aria-label="Speed"></select>
+          <button id="playBtn">Pause</button>
+        </div>
+      </div>
+      <div class="arm-layout">
+        <canvas id="armCanvas"></canvas>
+        <div class="side">
+          <div class="side-title">Joint speed vs limit</div>
+          <div id="jointBars"></div>
+          <div class="side-title">Tracking error now</div>
+          <div id="errNow" class="big">–</div>
+          <div id="verdict" class="verdict"></div>
+        </div>
+      </div>
+      <div class="arm-footer">
+        <input type="range" id="wpSlider" min="0" value="0" aria-label="Time">
+        <div id="jointReadout" class="readout"></div>
+      </div>
+      <p class="hint">Dashed line: desired path. Red trail: where the gripper really went. The controller runs at <span id="hz"></span> Hz and the PSO may only pick joint angles each motor can reach in one tick. Drag to rotate.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Tracking error vs path speed</h2>
+      <canvas id="sweepCanvas" class="chart"></canvas>
+      <p class="hint">Max error along each path (log scale). The error jumps once a joint hits its speed or acceleration limit.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Fastest speed within 1 mm</h2>
+      <canvas id="maxSpeedCanvas" class="chart"></canvas>
+      <p class="hint">The line that passes close to the base is the slowest: the base must spin fast to follow it.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Build errors: uncalibrated arm</h2>
+      <canvas id="mcCanvas" class="chart"></canvas>
+      <p class="hint">Monte Carlo over simulated arms with random link-length and encoder-offset errors. Solid: mean RMS circle error. Dashed: worst 5 %.</p>
+    </section>
+
+    <section class="panel">
+      <h2>PSO calibration</h2>
+      <canvas id="calCanvas" class="chart"></canvas>
+      <p class="hint" id="calHint"></p>
+    </section>
+
+    <section class="panel">
+      <h2>PSO convergence (random targets)</h2>
+      <canvas id="convCanvas" class="chart"></canvas>
+      <p class="hint">Best position error per iteration for 8 random targets (log scale). A jump back up means the swarm was restarted.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Setup</h2>
+      <table id="setupTable"></table>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
